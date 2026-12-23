@@ -20,7 +20,7 @@ public class RealRouteTest {
   private static OsmTrack route(Map<String, String> options) {
     RoutingContext rc = new RoutingContext();
     rc.localFunction = new File("../app/src/main/assets/brouter/car-vario.brf").getPath();
-    rc.keyValues = options;
+    if (options != null) rc.keyValues = new java.util.HashMap<>(options);
     rc.turnInstructionMode = 9;
     // Dhaka airport to Lalbagh Fort.
     RoutingEngine e = new RoutingEngine(null, null, new File(System.getenv("ROUTE_DATA")),
