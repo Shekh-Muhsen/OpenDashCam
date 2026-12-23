@@ -74,6 +74,9 @@ dependencies {
     implementation(libs.media3.effect)
     implementation(libs.maplibre)
     implementation(libs.okhttp)
+    // Lets Hilt read code from this Kotlin version.
+    ksp(libs.kotlin.metadata)
+    annotationProcessor(libs.kotlin.metadata)
     implementation(libs.vosk)
     implementation(libs.work)
     implementation(project(":brouter"))
