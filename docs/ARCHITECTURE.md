@@ -3,36 +3,16 @@
 ## Layers
 
 ```
-Compose UI (MVVM)  ->  ViewModels  ->  TripController  ->  RecordingService (foreground)
-                                            |                 |- CameraEngine   CameraX -> GL overlay -> encoder
-Floating window / notification / voice -----+                 |- ScreenEngine   MediaProjection -> encoder
-                                                              |- FrameSkipper   drops frames before the encoder (1x-10x)
-                                                              |- ClipWriter     short clips, joined on export
-Room (trips, clips, events)  DataStore (settings)             |- OverlayRenderer  speed, time, map
-MapSource / SearchSource / RouteEngine: replaceable interfaces
+ui/ (Compose)  ->  MainViewModel  ->  RecordingService (foreground, owns the trip)
+floating/, notification, voice --+      |- GlEngine      camera and/or screen -> overlay -> encoder and preview
+                                        |- FrameGate     drops frames before the encoder (1x-10x)
+                                        |- ClipEncoder   crash-safe fragmented MP4, one file per part of a trip
+data/  Room, settings, clip files       |- Overlay, MapImage   text and map
+nav/   RouteEngine, PlaceSearch: replaceable interfaces      vlog/  export, recap, upload      core/  tested rules
 ```
 
-The service owns the camera, encoder and trip state. Screens and the floating window only show state and send commands,
-so closing them cannot stop a recording.
-
-## File tree
-
-Packages marked with a phase number do not exist yet.
-
-```
-.github/workflows/    build.yml, release.yml
-scripts/              create-keys.ps1
-docs/                 ARCHITECTURE.md, SIGNING.md, TESTING.md   (9: landing page)
-app/src/main/java/io/github/shekhmuhsen/opendashcam/
-  MainActivity, LabService, ScreenRecorder, FloatingWindow, CameraHub, ...   Phase 0 test app
-  recording/ trip/ data/ ui/        1-2
-  overlay/ location/ map/           3
-  floating/ mapsmode/               4
-  search/ routing/ voice/           5
-  autostart/ impact/ photo/         6
-  vlog/ export/ youtube/            7
-  sport/                            8
-```
+Closing the app's screens cannot stop a recording: they only show state and send commands. A pause, speed change or
+loop limit starts a new clip between two frames. Clips are joined on export, without re-encoding when possible.
 
 ## Android limitations
 
@@ -41,7 +21,7 @@ app/src/main/java/io/github/shekhmuhsen/opendashcam/
 | Camera and microphone cannot normally start from the background | 11+ | Start while visible; otherwise show a one-tap Start or Resume notification |
 | A camera or screen-capture service cannot start from the boot broadcast | 15+ | One-tap Start notification |
 | Every screen capture needs a new consent, and it cannot be saved | 14+ enforced | Ask once per trip; pausing keeps the same session |
-| Locking the phone can end screen capture | 15+ on many phones | Save the clip and notify. The final app continues camera-only |
+| Locking the phone can end screen capture | 15+ on many phones | Save the clip, notify, and continue with the camera only |
 | The user can end capture from the status bar chip | 15+ | Same as above |
 | Another app can take the camera at any time | all | Save the clip, notify, then resume |
 | Only one app can normally use PiP | all | Never use our PiP in Google Maps mode |
@@ -64,9 +44,8 @@ Android 8 to 11 may be added later; on an Android 8 emulator the floating camera
 | Car / motorcycle | Car and moped profiles included; motorcycle needs a custom profile | Yes | Yes |
 | Bangladesh data | 4 ready-made tiles, about 136 MB | Must be built by us | Must be built by us |
 
-**Recommendation: BRouter.** It is pure Java, so it suits every processor type, and data exists for
+**Used: BRouter.** It is pure Java, so it suits every processor type, and data exists for
 Bangladesh today. Bangla phrases are ours to write in either case.
 
-Still to check before Phase 5: how BRouter resolves as a Gradle dependency, route speed on a phone, and Bangla support in
-Valhalla. Released builds will use our own copy of the tiles, not brouter.de.
+The `brouter` folder holds the BRouter source. Tiles come from brouter.de by default; the address is a setting.
 Data licence: OpenStreetMap, ODbL, shown as "© OpenStreetMap contributors".

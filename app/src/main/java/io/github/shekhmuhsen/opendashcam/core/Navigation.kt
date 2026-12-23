@@ -12,8 +12,8 @@ data class GeoPos(val lat: Double, val lon: Double)
 data class Turn(val index: Int, val command: Int, val exit: Int)
 
 class Route(val points: List<GeoPos>, val turns: List<Turn>, val seconds: Int) {
-    val along = DoubleArray(points.size).also { for (i in 1 until points.size) it[i] = it[i - 1] + meters(points[i - 1], points[i]) }
-    val meters get() = along.lastOrNull() ?: 0.0
+    val along: DoubleArray = DoubleArray(points.size).also { for (i in 1 until points.size) it[i] = it[i - 1] + meters(points[i - 1], points[i]) }
+    val meters: Double get() = along.lastOrNull() ?: 0.0
 }
 
 data class NavInfo(

@@ -1,15 +1,24 @@
 # OpenDashCam
 
-An open source dash cam and travel vlog app for Android. No ads, no account, no tracking, no locked features.
+An open source dash cam and travel vlog app for Android 12 and newer. No ads, no account, no tracking, no locked features.
 
-> **Status: Phase 0.** This is a test app that checks whether a phone can record Google Maps together with the camera.
-> It is not a dashcam yet. Do not rely on it while driving.
+- Speed, map, route, date and time inside the video
+- 1x to 10x recording, 100 to 600 MB per hour of driving
+- Pause and resume from the app, floating window, notification, headset or voice
+- Offline search and routing for Bangladesh, with English and Bangla directions
+- Google Maps mode: records your screen with Maps and the camera together
+- Loop recording, clip lock, impact detection, recaps, and export in 16:9, 9:16 or WhatsApp size
 
-## Get the test APK
+> **Test version.** See the [test checklist and known gaps](docs/TESTING.md). Do not rely on it as your only camera.
 
-1. Open **Actions > Build APK** and choose the newest green run.
-2. Download **OpenDashCam-APK**, unzip it, and open the APK on an Android 12 or newer phone.
-3. Follow the [phone checklist](docs/TESTING.md).
+## Install
+
+Open [the latest release](https://github.com/Shekh-Muhsen/OpenDashCam/releases/latest) and download the APK.
+Test builds: **Actions > Build APK > newest green run > OpenDashCam-APK**.
+
+## Make a release
+
+Push a tag such as `v0.1.0`. GitHub builds, signs and publishes the APK, AAB and SHA-256 checksums.
 
 ## Documents
 
@@ -20,6 +29,8 @@ An open source dash cam and travel vlog app for Android. No ads, no account, no 
 
 Set up the app while parked. A passenger should use the phone during road tests.
 
-## License
+## Credits and license
 
-[GPL-3.0](LICENSE). Google Maps is a trademark of Google LLC. This project is not affiliated with Google.
+[GPL-3.0](LICENSE). Map data © OpenStreetMap contributors (ODbL). Tiles by OpenFreeMap. Routing by BRouter (MIT).
+Place names by GeoNames (CC BY 4.0). Voice commands by Vosk (Apache-2.0).
+Google Maps and YouTube are trademarks of Google LLC. This project is not affiliated with Google.

@@ -73,6 +73,7 @@ dependencies {
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
     implementation(libs.maplibre)
+    implementation(libs.okhttp)
     implementation(libs.vosk)
     implementation(libs.work)
     implementation(project(":brouter"))

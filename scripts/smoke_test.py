@@ -1,21 +1,22 @@
-"""Records, pauses and stops with the real APK on an emulator, then measures the saved video."""
+"""Drives the real APK on an emulator: records, pauses, changes speed, exports, and measures the saved videos."""
 import pathlib
 import re
 import subprocess
 import sys
+import threading
 import time
 import xml.etree.ElementTree as ET
 
 from PIL import Image, ImageStat
 
 PKG = "io.github.shekhmuhsen.opendashcam.test"
-SERVICE = f"{PKG}/io.github.shekhmuhsen.opendashcam.LabService"
+SERVICE = f"{PKG}/io.github.shekhmuhsen.opendashcam.service.RecordingService"
 OUT = pathlib.Path("smoke")
-RECORD, PAUSE = 10, 6
+problems = []
 
 
 def adb(*args, check=True):
-    r = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=90)
+    r = subprocess.run(["adb", *args], capture_output=True, text=True, timeout=120)
     if check and r.returncode:
         raise RuntimeError(f"adb {args}: {r.stdout}{r.stderr}")
     return r.stdout
@@ -31,16 +32,17 @@ def nodes():
     return list(ET.fromstring(text[text.index("<?xml"):]).iter("node")) if "<?xml" in text else []
 
 
-def tap(pattern, tries=10, scroll=False):
+def tap(pattern, tries=8, need=True):
     for _ in range(tries):
         for n in nodes():
-            if re.search(pattern, n.get("text", ""), re.I):
+            if re.search(pattern, n.get("text", "") + "|" + n.get("content-desc", "")):
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
                 sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
                 return True
-        if scroll:
-            sh("input swipe 300 900 300 400 300")
         time.sleep(1)
+    if need:
+        shot("not-found")
+        raise SystemExit(f"FAIL: '{pattern}' not on screen: {[n.get('text') for n in nodes() if n.get('text')]}")
     return False
 
 
@@ -52,24 +54,43 @@ def log():
     return adb("logcat", "-d", "-s", "OpenDashCam:*", "AndroidRuntime:E")
 
 
-def wait_log(text, seconds=30):
+def wait_log(text, count=1, seconds=45):
     end = time.time() + seconds
     while time.time() < end:
-        if text in log():
+        if log().count(text) >= count:
             return
         time.sleep(1)
     shot("failure")
-    raise SystemExit(f"FAIL: '{text}' never appeared.\n{log()}")
+    raise SystemExit(f"FAIL: '{text}' did not appear {count} time(s)")
 
 
-def check_camera_picture():
-    """The floating camera must show a real picture; a dead camera is one flat colour."""
-    x, y, w, h = map(int, re.findall(r"Floating camera at (\d+),(\d+) size (\d+)x(\d+)", log())[-1])
-    patch = Image.open(OUT / "3-floating.png").convert("L").crop((x + w // 4, y + h // 3, x + w - 8, y + h - 8))
-    spread = ImageStat.Stat(patch).stddev[0]
-    print(f"Camera picture spread {spread:.1f}")
-    if spread < 5:
-        raise SystemExit(f"FAIL: the floating camera picture is blank\n{log()}")
+def send(action):
+    sh(f"am startservice -n {SERVICE} -a {action}")
+
+
+def drive(stop):
+    """Drives north through Dhaka at about 50 km/h."""
+    lat = 23.75
+    while not stop.is_set():
+        subprocess.run(["adb", "emu", "geo", "fix", "90.3950", f"{lat:.6f}", "12", "8", "27"], capture_output=True)
+        lat += 0.000125
+        stop.wait(1)
+
+
+def blank(name, box=None):
+    image = Image.open(OUT / f"{name}.png").convert("L")
+    return ImageStat.Stat(image.crop(box) if box else image).stddev[0] < 5
+
+
+def check(ok, text):
+    print(("ok    " if ok else "WRONG ") + text)
+    if not ok:
+        problems.append(text)
+
+
+def probe(path):
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height", "-of", "default=nw=1", str(path)], text=True)
+    return float(re.search(r"duration=([\d.]+)", out)[1]), " ".join(re.findall(r"(?:codec_name|width|height)=(\S+)", out))
 
 
 def main():
@@ -80,43 +101,95 @@ def main():
     sh(f"appops set {PKG} SYSTEM_ALERT_WINDOW allow")
     adb("logcat", "-c", check=False)
     sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
+    tap(r"^Continue\|", need=False)
     time.sleep(5)
-    shot("1-setup")
-    if not tap(r"^Test C", scroll=True):
-        shot("failure")
-        raise SystemExit(f"FAIL: Test C button not found.\n{log()}")
-    time.sleep(3)
-    shot("2-consent")
-    if "Recording started" not in log():
-        tap(r"^(start now|start|start recording|share screen|record screen|next)$")
+    shot("1-ready")
+    stop = threading.Event()
+    threading.Thread(target=drive, args=(stop,), daemon=True).start()
+
+    # Trip 1: normal speed, driving screen, floating window, pause, impact.
+    tap(r"^REC\|")
     wait_log("Recording started")
+    time.sleep(12)
+    shot("2-driving")
     sh("input keyevent KEYCODE_HOME")
     wait_log("Floating window shown")
-    time.sleep(RECORD)
+    time.sleep(8)
     shot("3-floating")
-    sh(f"am startservice -n {SERVICE} -a toggle")
-    wait_log("Paused")
-    time.sleep(PAUSE)
-    shot("4-paused")
-    sh(f"am startservice -n {SERVICE} -a toggle")
-    wait_log("Resumed")
-    time.sleep(RECORD)
-    sh(f"am startservice -n {SERVICE} -a stop")
-    wait_log("Saved ODC_")
+    x, y, w, h = map(int, re.findall(r"Floating camera at (\d+),(\d+) size (\d+)x(\d+)", log())[-1])
+    check(not blank("3-floating", (x + w // 4, y + h // 3, x + w - 8, y + h - 8)), "floating camera shows a picture")
+    for i in (1, 2, 3):
+        send("toggle"); wait_log("Paused", i); time.sleep(3)
+        send("toggle"); wait_log("Resumed", i); time.sleep(4)
+    send("photo"); send("highlight"); send("impact")
+    time.sleep(6)
+    send("stop"); wait_log("Trip saved")
+    # Trips 2 and 3: faster recording.
+    for n, speed in ((2, "5x"), (3, "10x")):
+        sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
+        time.sleep(2)
+        for _ in range(4):
+            if tap(rf"^{speed}\|", 1, need=False):
+                break
+            chip = next((n for n in nodes() if re.fullmatch(r"\d+x", n.get("text", ""))), None)
+            if chip is not None:
+                y1, y2 = map(int, re.findall(r"\d+", chip.get("bounds"))[1::2])
+                sh(f"input swipe 900 {(y1 + y2) // 2} 200 {(y1 + y2) // 2} 300")
+        time.sleep(1)
+        tap(r"^REC\|")
+        wait_log("Recording started", n)
+        time.sleep(30)
+        shot(f"4-speed-{speed}")
+        send("stop"); wait_log("Trip saved", n)
+    stop.set()
+
     text = log()
-    print(text)
-    if "FATAL EXCEPTION" in text:
-        raise SystemExit("FAIL: the app crashed")
-    adb("pull", "/sdcard/Movies/OpenDashCam", str(OUT))
-    video = next(OUT.rglob("*.mp4"))
-    seconds = float(subprocess.check_output(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)], text=True))
-    clock = [int(m) * 60 + int(s) for m, s in re.findall(r"Saved ODC_.* (\d+):(\d+)", text)][-1]
-    print(f"Video {seconds:.1f} s, app timer {clock} s")
-    if abs(seconds - clock) > 2.5:
-        raise SystemExit("FAIL: video length does not match the recorded time")
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4", "-i", str(video), "-frames:v", "1", str(OUT / "5-video-frame.png")])
-    check_camera_picture()
+    clips = re.findall(r"Clip saved (\S+) speed ([\d.]+) real (\d+) video (\d+) bytes (\d+) (\S+)", text)
+    adb("pull", f"/sdcard/Android/data/{PKG}/files/clips", str(OUT))
+    speeds = set()
+    for name, speed, real, video, size, shape in clips:
+        path = next(OUT.rglob(name), None)
+        if path is None:
+            check(False, f"{name} is missing"); continue
+        seconds, streams = probe(path)
+        want = int(real) / 1000 / float(speed)
+        speeds.add(float(speed))
+        check(abs(seconds - want) <= 0.5, f"{speed}x real {int(real) / 1000:.1f}s -> {seconds:.2f}s, expected {want:.2f}s, {int(size) / 1000:.0f} kB, {streams}")
+        if float(speed) == 1:
+            check("aac" in streams, "1x clip has sound")
+    check({1.0, 5.0, 10.0} <= speeds, f"speeds recorded: {sorted(speeds)}")
+    check(len(clips) >= 7, f"{len(clips)} clips saved")
+
+    # Join a whole trip without re-encoding.
+    sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
+    tap(r"^Trips\|"); time.sleep(3); shot("5-trips")
+    sh("input tap 540 420"); time.sleep(2); shot("6-trip")
+    tap(r"^Save to phone\|")
+    end = time.time() + 60
+    while time.time() < end and ".mp4" not in sh("ls /sdcard/Movies/OpenDashCam", check=False):
+        time.sleep(2)
+    time.sleep(2)
+    adb("pull", "/sdcard/Movies/OpenDashCam", str(OUT / "movies"), check=False)
+    movie = next((OUT / "movies").rglob("*.mp4"), None)
+    check(movie is not None, "trip exported to Movies")
+    if movie:
+        print("exported", probe(movie))
+    check(".jpg" in sh("ls /sdcard/Pictures/OpenDashCam", check=False), "photo saved")
+    sh("input keyevent KEYCODE_BACK"); sh("input keyevent KEYCODE_BACK"); time.sleep(1)
+    for page in ("Map", "Settings", "Check"):
+        sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
+        if tap(rf"^{page}\|", 3, need=False):
+            time.sleep(6 if page == "Map" else 2); shot(f"7-{page.lower()}"); sh("input keyevent KEYCODE_BACK"); time.sleep(1)
+        else:
+            check(False, f"{page} page did not open")
+    if clips:
+        first = next(OUT.rglob(clips[0][0]))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1", "-i", str(first), "-frames:v", "1", str(OUT / "8-video-frame.png")])
+    check("FATAL EXCEPTION" not in log(), "no crash")
+    for old in OUT.rglob("*.mp4"):
+        old.unlink()
+    if problems:
+        raise SystemExit("FAIL: " + "; ".join(problems))
     print("PASS")
 
 
@@ -124,4 +197,6 @@ try:
     main()
 finally:
     OUT.mkdir(exist_ok=True)
+    text = log()
+    print(text[-7000:])
     (OUT / "logcat.txt").write_text(adb("logcat", "-d", check=False), encoding="utf8")

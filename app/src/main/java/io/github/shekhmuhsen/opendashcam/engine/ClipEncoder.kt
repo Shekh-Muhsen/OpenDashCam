@@ -84,7 +84,7 @@ class ClipEncoder(val file: File, val spec: VideoSpec) {
     private fun openVideo(mime: String): MediaCodec {
         val codec = Codecs.hardware(mime)?.let { MediaCodec.createByCodecName(it.name) } ?: MediaCodec.createEncoderByType(mime)
         try {
-            val vbr = codec.codecInfo.getCapabilitiesForType(mime).encoderCapabilities
+            val vbr = codec.codecInfo.getCapabilitiesForType(mime).encoderCapabilities!!
                 .isBitrateModeSupported(MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_VBR)
             codec.configure(MediaFormat.createVideoFormat(mime, spec.width, spec.height).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)

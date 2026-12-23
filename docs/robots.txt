@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shekh-muhsen.github.io/OpenDashCam/sitemap.xml

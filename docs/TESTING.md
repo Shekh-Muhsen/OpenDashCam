@@ -1,23 +1,32 @@
-# Phase 0 phone checklist
+# Phone checklist
 
-Test while parked. Allow the camera, notifications and "Display over other apps".
-Write yes or no for each line, then tap **Share test report** in the app.
+Test while parked first. On the road, a passenger uses the phone.
 
-**Test A: camera full screen, Maps small**
-1. Start test A and accept screen recording. Google Maps opens with the route.
-2. Tap Start in Maps, then press Home. Does Maps become a small window?
-3. Tap the OpenDashCam notification. Is the camera full screen with the Maps window on top?
-4. Wait 30 seconds, tap Pause, wait 10 seconds, tap Resume, wait 20 seconds, tap Stop.
-5. Open Movies/OpenDashCam. Does the video show the camera **and** a moving Maps window?
-6. Is the video about as long as the REC timer, with no frozen part at the pause?
+**Parked, 10 minutes**
+1. Open the app and allow the permissions. Open **Check** and fix the red lines.
+2. Tap REC at 1x. Wait 1 minute. Pause for 20 seconds, resume, then hold Stop for 2 seconds.
+3. Open **Trips**. Is the video as long as the REC timer, with sound, date and map?
+4. Repeat at 5x and 10x. One minute becomes about 12 and 6 seconds.
+5. While recording, press Home. Drag, pinch and double-tap the floating window. Use its buttons.
+6. Lock the phone for 1 minute. Is that minute in the video?
+7. **Map**: download Bangladesh routing, search a place, and check the route.
+8. Choose **Google Maps**, tap REC, start navigation, press Home, then tap the notification. Is Maps in the video?
+9. In a trip, try Save to phone, a 30 second recap, and Share to YouTube.
 
-**Test B: Maps full screen, camera small**
-1. Does the floating camera appear over Maps, with a live picture?
-2. Drag it, pinch it, double-tap it twice. Does each one work?
-3. Use Pause, Resume and Stop on the window. Does the video show both Maps and the camera?
+**On the road, 10 minutes**
+1. Is the speed right? Above 10 km/h, are only the four big buttons left?
+2. Are the turns spoken in time? Miss one turn: is there a new route?
+3. Drive off while paused. Does it warn you and resume?
 
-**Test C: any app**
-1. Open YouTube, then a browser, for one minute each. Does the camera stay live?
-2. Rotate the phone. Does recording continue?
-3. Swipe the app away from recents. Does the timer continue?
-4. Lock the phone. Android may end the capture here. Is the video saved, and does a notification say so?
+**Final test, 30 minutes**
+Use Google Maps, YouTube, a browser and one phone call, and pause 5 times. Report every gap in the video, the phone's
+heat, and the battery used.
+
+# Known gaps
+
+- Front and back camera cannot be saved as two separate files.
+- Voice commands are English only. The free offline voice model has no Bangla.
+- Start reminders work from Bluetooth or charging, not from detected driving.
+- The street name needs the phone's online geocoder.
+- Android can end screen recording when the phone is locked. The app then continues with the camera.
+- Not yet tested: real roads, heat, impacts, Bluetooth headsets, SD cards, dual camera and YouTube upload.
