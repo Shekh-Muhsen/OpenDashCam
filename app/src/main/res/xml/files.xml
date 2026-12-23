@@ -1,0 +1,5 @@
+<paths>
+    <external-files-path name="clips" path="clips/" />
+    <files-path name="inner" path="clips/" />
+    <root-path name="card" path="storage/" />
+</paths>
