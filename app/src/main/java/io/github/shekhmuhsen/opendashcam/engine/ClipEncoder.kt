@@ -140,6 +140,8 @@ class ClipEncoder(val file: File, val spec: VideoSpec) {
         synchronized(audioLock) {
             if (audioEnded) return
             try {
+                // The picture has ended, so the sound ends too.
+                if (realNanos != 0L && audioPtsUs >= realNanos / 1000) return
                 val lengthUs = size / 2 * 1_000_000L / AudioInput.RATE
                 if (audioPtsUs < 0) audioPtsUs = maxOf(0, (nowNanos - startNanos) / 1000 - lengthUs)
                 val i = codec.dequeueInputBuffer(10_000)

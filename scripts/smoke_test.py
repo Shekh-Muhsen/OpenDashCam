@@ -34,7 +34,7 @@ def nodes():
 
 def tap(pattern, tries=8, need=True):
     for _ in range(tries):
-        for n in nodes():
+        for n in sorted(nodes(), key=lambda n: int(re.findall(r"\d+", n.get("bounds"))[1])):
             if re.search(pattern, n.get("text", "") + "|" + n.get("content-desc", "")):
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
                 sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
@@ -157,7 +157,13 @@ def main():
         check(abs(seconds - want) <= 0.5, f"{speed}x real {int(real) / 1000:.1f}s -> {seconds:.2f}s, expected {want:.2f}s, {int(size) / 1000:.0f} kB, {streams}")
         if float(speed) == 1:
             check("aac" in streams, "1x clip has sound")
+        if abs(seconds - want) > 0.3:
+            print(subprocess.check_output(["ffprobe", "-v", "error", "-count_packets", "-show_entries", "stream=codec_name,start_time,duration,nb_read_packets", "-of", "csv", str(path)], text=True))
+            for s in "va":
+                pts = subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", s, "-show_entries", "packet=pts_time", "-of", "csv=p=0", str(path)], text=True).split()
+                print("      ", s, pts[:3], pts[-3:])
     check({1.0, 5.0, 10.0} <= speeds, f"speeds recorded: {sorted(speeds)}")
+    check("Map picture ready" in text, "map tiles are drawn in the video")
     check(len(clips) >= 7, f"{len(clips)} clips saved")
 
     # Join a whole trip without re-encoding.

@@ -55,6 +55,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -68,6 +69,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
@@ -83,6 +85,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -127,6 +130,14 @@ fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, onStarted: ()
         "LIGHT" -> Light
         "DYNAMIC" -> if (androidx.compose.foundation.isSystemInDarkTheme()) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         else -> Dark
+    }
+    val window = LocalActivity.current?.window
+    val lightBars = colors.background.luminance() > .5f
+    SideEffect {
+        if (window != null) {
+            window.isNavigationBarContrastEnforced = false
+            WindowCompat.getInsetsController(window, window.decorView).apply { isAppearanceLightStatusBars = lightBars; isAppearanceLightNavigationBars = lightBars }
+        }
     }
     MaterialTheme(colorScheme = colors) {
         Surface(Modifier.fillMaxSize()) {
@@ -331,6 +342,8 @@ private fun BoxScope.Driving(model: MainViewModel, ui: TripUi, open: (Page) -> U
             color = if (ui.paused) Ink else Color.White, fontSize = if (ui.paused) 34.sp else 24.sp, fontWeight = FontWeight.Bold)
         if (!moving) Text("${tr("Recorded", "রেকর্ড")} ${formatTime(ui.recordedMs)} | ${tr("Video", "ভিডিও")} ${formatTime(ui.videoMs)} | ${formatSpeed(ui.speed)}",
             Modifier.background(Ink.copy(.75f)).padding(8.dp, 4.dp), color = Color.White)
+        Text(if (prefs(K.mph)) "${(ui.kmh / 1.609344).roundToInt()} mph" else "${ui.kmh.roundToInt()} km/h",
+            Modifier.background(Ink.copy(.75f), RoundedCornerShape(8.dp)).padding(12.dp, 2.dp), color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
         val nav = ui.nav
         if (nav != null) Text("${Phrases.arrow(nav.turn?.command ?: 1)} ${formatDistance(nav.toTurn)}",
             Modifier.background(Ink.copy(.75f), RoundedCornerShape(8.dp)).padding(12.dp, 6.dp), color = Color.White, fontSize = 30.sp)

@@ -3,6 +3,7 @@ package io.github.shekhmuhsen.opendashcam.floating
 import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Color
+import android.graphics.Matrix
 import android.graphics.PixelFormat
 import android.graphics.SurfaceTexture
 import android.hardware.display.DisplayManager
@@ -113,8 +114,10 @@ class FloatingWindow(base: Context, engine: GlEngine, private val settings: Sett
 
     fun show(videoWidth: Int, videoHeight: Int) {
         if (shown) return
-        // A tall video would hide the map below it, so the window shows it no taller than square.
-        ratio = (videoHeight / videoWidth.toFloat()).coerceAtMost(1f)
+        // A tall video would hide the map below it, so the window shows it only its upper part.
+        val full = videoHeight / videoWidth.toFloat()
+        ratio = full.coerceAtMost(1.2f)
+        camera.setTransform(Matrix().apply { setScale(1f, full / ratio) })
         params.alpha = settings[K.floatAlpha] / 100f
         keepOnScreen()
         windowManager.addView(root, params)

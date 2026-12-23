@@ -51,7 +51,10 @@ class MapImage(private val context: Context, private val settings: Settings) {
     fun move(p: GeoPos, direction: Float) {
         position = p; heading = direction
         val now = SystemClock.elapsedRealtime()
-        if (busySince != 0L && now - busySince < 15_000) return
+        if (busySince != 0L) {
+            if (now - busySince < 20_000) return
+            snapshotter?.cancel(); snapshotter = null // Never answered: start again.
+        }
         val wanted = styleNow()
         val last = pictureCenter
         if (last != null && style == wanted && io.github.shekhmuhsen.opendashcam.core.meters(last, p) < 25) return
@@ -65,6 +68,7 @@ class MapImage(private val context: Context, private val settings: Settings) {
                     .withCameraPosition(camera).withLogo(false).withAttribution(false))
             } else snapshotter?.setCameraPosition(camera)
             snapshotter?.start({ shot ->
+                if (picture == null) Log.i("OpenDashCam", "Map picture ready")
                 picture = shot.bitmap; pictureCenter = p; busySince = 0
             }, { error -> Log.w("OpenDashCam", "Map picture: $error"); busySince = SystemClock.elapsedRealtime() - 10_000 })
         } catch (e: RuntimeException) { Log.w("OpenDashCam", "Map picture failed; recording continues", e) }
