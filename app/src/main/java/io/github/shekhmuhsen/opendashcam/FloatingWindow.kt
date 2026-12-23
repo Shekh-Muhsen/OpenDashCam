@@ -19,6 +19,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.camera.view.PreviewView
 import androidx.core.content.edit
+import androidx.lifecycle.Observer
 import kotlin.math.roundToInt
 
 /** Live camera and controls over any app. Drag to move, pinch to resize, double-tap to shrink. */
@@ -49,6 +50,7 @@ class FloatingWindow(
         implementationMode = PreviewView.ImplementationMode.COMPATIBLE
         contentDescription = context.getString(R.string.camera_preview)
     }
+    private val streamObserver = Observer<PreviewView.StreamState> { LabState.log("Floating camera picture: $it") }
     private val status = TextView(context).apply {
         textSize = 16f
         setPadding(dp(8), dp(4), dp(8), dp(4))
@@ -95,10 +97,16 @@ class FloatingWindow(
         windowManager.addView(root, params)
         shown = true
         CameraHub.show(camera.surfaceProvider)
+        camera.previewStreamState.observeForever(streamObserver)
+        cameraBox.post {
+            val at = IntArray(2).also { cameraBox.getLocationOnScreen(it) }
+            LabState.log("Floating camera at ${at[0]},${at[1]} size ${cameraBox.width}x${cameraBox.height}")
+        }
     }
 
     fun hide() {
         if (!shown) return
+        camera.previewStreamState.removeObserver(streamObserver)
         windowManager.removeView(root)
         shown = false
     }

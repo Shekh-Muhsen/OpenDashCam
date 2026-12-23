@@ -1,6 +1,10 @@
 name: Emulator test
 on:
   workflow_dispatch:
+    inputs:
+      apis:
+        description: Android API levels to test, as a JSON list
+        default: '["26", "30", "34", "37.0"]'
 
 permissions:
   contents: read
@@ -20,11 +24,11 @@ jobs:
     name: Android API ${{ matrix.api }}
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 18
     strategy:
       fail-fast: false
       matrix:
-        api: ["26", "30", "34", "37.0"]
+        api: ${{ fromJSON(inputs.apis) }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
@@ -33,7 +37,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-          sudo apt-get install -y -qq ffmpeg > /dev/null
+          sudo apt-get install -y -qq ffmpeg python3-pil > /dev/null
       - uses: ReactiveCircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}

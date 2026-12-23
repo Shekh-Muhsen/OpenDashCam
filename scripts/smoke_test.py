@@ -6,6 +6,8 @@ import sys
 import time
 import xml.etree.ElementTree as ET
 
+from PIL import Image, ImageStat
+
 PKG = "io.github.shekhmuhsen.opendashcam.test"
 SERVICE = f"{PKG}/io.github.shekhmuhsen.opendashcam.LabService"
 OUT = pathlib.Path("smoke")
@@ -60,6 +62,16 @@ def wait_log(text, seconds=30):
     raise SystemExit(f"FAIL: '{text}' never appeared.\n{log()}")
 
 
+def check_camera_picture():
+    """The floating camera must show a real picture; a dead camera is one flat colour."""
+    x, y, w, h = map(int, re.findall(r"Floating camera at (\d+),(\d+) size (\d+)x(\d+)", log())[-1])
+    patch = Image.open(OUT / "3-floating.png").convert("L").crop((x + w // 4, y + h // 3, x + w - 8, y + h - 8))
+    spread = ImageStat.Stat(patch).stddev[0]
+    print(f"Camera picture spread {spread:.1f}")
+    if spread < 5:
+        raise SystemExit(f"FAIL: the floating camera picture is blank\n{log()}")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     adb("root", check=False)
@@ -104,7 +116,12 @@ def main():
     if abs(seconds - clock) > 2.5:
         raise SystemExit("FAIL: video length does not match the recorded time")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", "4", "-i", str(video), "-frames:v", "1", str(OUT / "5-video-frame.png")])
+    check_camera_picture()
     print("PASS")
 
 
-main()
+try:
+    main()
+finally:
+    OUT.mkdir(exist_ok=True)
+    (OUT / "logcat.txt").write_text(adb("logcat", "-d", check=False), encoding="utf8")
