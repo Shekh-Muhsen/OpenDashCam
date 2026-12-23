@@ -143,7 +143,9 @@ class ClipEncoder(val file: File, val spec: VideoSpec) {
                 // The picture has ended, so the sound ends too.
                 if (realNanos != 0L && audioPtsUs >= realNanos / 1000) return
                 val lengthUs = size / 2 * 1_000_000L / AudioInput.RATE
-                if (audioPtsUs < 0) audioPtsUs = maxOf(0, (nowNanos - startNanos) / 1000 - lengthUs)
+                val heardAt = maxOf(0, (nowNanos - startNanos) / 1000 - lengthUs)
+                // A busy phone can lose sound. Skip the gap so that the rest stays in step with the picture.
+                if (audioPtsUs < 0 || heardAt - audioPtsUs > 500_000) audioPtsUs = heardAt
                 val i = codec.dequeueInputBuffer(10_000)
                 if (i >= 0) {
                     codec.getInputBuffer(i)!!.apply { clear(); put(pcm, 0, size) }

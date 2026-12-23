@@ -167,6 +167,9 @@ def main():
         check(abs(seconds - want) <= 0.5, f"{speed}x real {int(real) / 1000:.1f}s -> {seconds:.2f}s, expected {want:.2f}s, {int(size) / 1000:.0f} kB, {streams}")
         if float(speed) == 1:
             check("aac" in streams, "1x clip has sound")
+            if seconds > 3:
+                last = float(subprocess.check_output(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "packet=pts_time", "-of", "csv=p=0", str(path)], text=True).split()[-1].strip(","))
+                check(abs(last - want) < 1.0, f"sound ends at {last:.2f}s")
         if abs(seconds - want) > 0.3:
             print(subprocess.check_output(["ffprobe", "-v", "error", "-count_packets", "-show_entries", "stream=codec_name,start_time,duration,nb_read_packets", "-of", "csv", str(path)], text=True))
             for s in "va":
