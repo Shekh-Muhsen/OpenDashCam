@@ -34,6 +34,15 @@ def nodes():
 
 def tap(pattern, tries=8, need=True):
     for _ in range(tries):
+        # Slow emulators show this about Android itself. An answer about our app still fails the test.
+        texts = [n.get("text", "") for n in nodes()]
+        if any("System UI" in t for t in texts):
+            print("emulator: System UI was slow")
+            for n in nodes():
+                if n.get("text") == "Wait":
+                    x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
+                    sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
+            time.sleep(8)
         for n in sorted(nodes(), key=lambda n: int(re.findall(r"\d+", n.get("bounds"))[1])):
             if re.search(pattern, n.get("text", "") + "|" + n.get("content-desc", "")):
                 x1, y1, x2, y2 = map(int, re.findall(r"\d+", n.get("bounds")))
