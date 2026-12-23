@@ -21,6 +21,7 @@ public class RealRouteTest {
     RoutingContext rc = new RoutingContext();
     rc.localFunction = new File("../app/src/main/assets/brouter/car-vario.brf").getPath();
     rc.keyValues = options;
+    rc.turnInstructionMode = 9;
     // Dhaka airport to Lalbagh Fort.
     RoutingEngine e = new RoutingEngine(null, null, new File(System.getenv("ROUTE_DATA")),
         new ArrayList<>(List.of(at("from", 23.8513, 90.4080), at("to", 23.7189, 90.3882))), rc);
@@ -35,6 +36,9 @@ public class RealRouteTest {
     for (Map<String, String> o : new Map[] {null, Map.of("avoid_motorways", "1", "vmax", "70", "totalweight", "250", "f_roll", "50")}) {
       OsmTrack t = route(o);
       System.out.println("ROUTE " + t.distance + " m, " + t.getTotalSeconds() + " s, turns " + HintReader.read(t).size());
+      StringBuilder b = new StringBuilder();
+      for (int[] h : HintReader.read(t)) b.append(h[0]).append(":").append(h[1]).append(" ");
+      System.out.println("ROUTE turns " + b);
       assertTrue(t.distance > 14000 && t.distance < 35000);
       assertTrue(t.getTotalSeconds() > 600 && t.getTotalSeconds() < 7200);
       assertTrue(HintReader.read(t).size() >= 3);

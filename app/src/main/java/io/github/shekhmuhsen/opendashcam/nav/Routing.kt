@@ -107,6 +107,7 @@ class BRouterEngine @Inject constructor(private val data: RouteData) : RouteEngi
             if (missing.isNotEmpty()) throw MissingRouteData(missing)
             val rc = RoutingContext().apply {
                 localFunction = data.profile("car-vario").path
+                turnInstructionMode = 9 // Without this, BRouter returns no turns.
                 // A motorcycle is a light car that stays off motorways, where it is often not allowed.
                 if (motorcycle) keyValues = mutableMapOf("avoid_motorways" to "1", "vmax" to "70", "totalweight" to "250", "f_roll" to "50")
                 if (heading != null) { startDirection = heading.toInt(); startDirectionValid = true }
