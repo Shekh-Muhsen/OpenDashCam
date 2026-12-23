@@ -3,6 +3,7 @@ package btools.router;
 import static org.junit.Assert.*;
 
 import java.io.File;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.junit.Assume;
@@ -22,7 +23,7 @@ public class RealRouteTest {
     rc.keyValues = options;
     // Dhaka airport to Lalbagh Fort.
     RoutingEngine e = new RoutingEngine(null, null, new File(System.getenv("ROUTE_DATA")),
-        List.of(at("from", 23.8513, 90.4080), at("to", 23.7189, 90.3882)), rc);
+        new ArrayList<>(List.of(at("from", 23.8513, 90.4080), at("to", 23.7189, 90.3882))), rc);
     e.quite = true;
     e.doRun(60000);
     assertNull(e.getErrorMessage(), e.getErrorMessage());

@@ -111,10 +111,12 @@ class BRouterEngine @Inject constructor(private val data: RouteData) : RouteEngi
                 if (motorcycle) keyValues = mutableMapOf("avoid_motorways" to "1", "vmax" to "70", "totalweight" to "250", "f_roll" to "50")
                 if (heading != null) { startDirection = heading.toInt(); startDirectionValid = true }
             }
-            val engine = RoutingEngine(null, null, data.folder, listOf(node("from", from), node("to", to)), rc)
+            val engine = RoutingEngine(null, null, data.folder, mutableListOf(node("from", from), node("to", to)), rc)
             engine.quite = true
             engine.doRun(60_000)
-            val track = engine.foundTrack ?: throw IOException(engine.errorMessage ?: "No route found")
+            // BRouter edits the list above, and returns an empty track after an error.
+            engine.errorMessage?.let { throw IOException(it) }
+            val track = engine.foundTrack ?: throw IOException("No route found")
             val points = track.nodes.map { GeoPos(it.getILat() / 1e6 - 90, it.getILon() / 1e6 - 180) }
             if (points.size < 2) throw IOException("No route found")
             val turns = HintReader.read(track).filter { it[0] in points.indices }.map { Turn(it[0], it[1], it[2]) }
