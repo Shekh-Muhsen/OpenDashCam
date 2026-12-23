@@ -8,7 +8,7 @@ An open source dash cam and travel vlog app for Android. No ads, no account, no 
 ## Get the test APK
 
 1. Open **Actions > Build APK** and choose the newest green run.
-2. Download **OpenDashCam-APK**, unzip it, and open the APK on an Android 8.0 or newer phone.
+2. Download **OpenDashCam-APK**, unzip it, and open the APK on an Android 12 or newer phone.
 3. Follow the [phone checklist](docs/TESTING.md).
 
 ## Documents

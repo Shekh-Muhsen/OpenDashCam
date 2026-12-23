@@ -4,7 +4,7 @@ on:
     inputs:
       apis:
         description: Android API levels to test, as a JSON list
-        default: '["26", "30", "34", "37.0"]'
+        default: '["31", "34", "37.0"]'
 
 permissions:
   contents: read

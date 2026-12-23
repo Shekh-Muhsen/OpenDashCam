@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.hardware.display.DisplayManager
-import android.os.Build
 import android.view.Display
 import android.view.GestureDetector
 import android.view.Gravity
@@ -29,13 +28,9 @@ class FloatingWindow(
     private val onStop: () -> Unit,
     private val onOpenApp: () -> Unit,
 ) {
-    private val context: Context = if (Build.VERSION.SDK_INT >= 30) {
-        val display = base.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
-        base.createDisplayContext(display)
-            .createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
-    } else {
-        base
-    }
+    private val context: Context = base.createDisplayContext(
+        base.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY),
+    ).createWindowContext(WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY, null)
     private val windowManager = context.getSystemService(WindowManager::class.java)
     private val prefs = base.getSharedPreferences("floating", Context.MODE_PRIVATE)
     private val density = context.resources.displayMetrics.density

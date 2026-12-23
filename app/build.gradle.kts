@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "io.github.shekhmuhsen.opendashcam"
-        minSdk = 26
+        minSdk = 31
         targetSdk = 37
         versionCode = env("BUILD_NUMBER")?.toInt() ?: 1
         versionName = env("RELEASE_VERSION") ?: "0.0.${env("BUILD_NUMBER") ?: "1"}"

@@ -5,7 +5,6 @@ import android.hardware.display.DisplayManager
 import android.hardware.display.VirtualDisplay
 import android.media.MediaRecorder
 import android.media.projection.MediaProjection
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
@@ -43,8 +42,7 @@ class ScreenRecorder(
         val size = fitVideoSize(screenWidth, screenHeight)
         LabState.log("Screen $screenWidth x $screenHeight, video ${size.width} x ${size.height}")
 
-        @Suppress("DEPRECATION")
-        val r = if (Build.VERSION.SDK_INT >= 31) MediaRecorder(context) else MediaRecorder()
+        val r = MediaRecorder(context)
         recorder = r
         r.setVideoSource(MediaRecorder.VideoSource.SURFACE)
         r.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
@@ -92,14 +90,7 @@ class ScreenRecorder(
     }
 
     private fun screenSize(): Pair<Int, Int> {
-        val wm = context.getSystemService(WindowManager::class.java)
-        if (Build.VERSION.SDK_INT >= 30) {
-            val b = wm.maximumWindowMetrics.bounds
-            return b.width() to b.height()
-        }
-        val metrics = android.util.DisplayMetrics()
-        @Suppress("DEPRECATION")
-        wm.defaultDisplay.getRealMetrics(metrics)
-        return metrics.widthPixels to metrics.heightPixels
+        val bounds = context.getSystemService(WindowManager::class.java).maximumWindowMetrics.bounds
+        return bounds.width() to bounds.height()
     }
 }

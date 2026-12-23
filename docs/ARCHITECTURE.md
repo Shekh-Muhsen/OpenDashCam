@@ -51,7 +51,8 @@ app/src/main/java/io/github/shekhmuhsen/opendashcam/
 | Force stop, and some makers' battery savers, kill any app | all | Short clips and a battery settings guide |
 | Dual camera, HEVC, AV1 and slow motion depend on hardware | all | Check at run time; hide or fall back |
 
-Minimum version is Android 8.0 (API 26). Each newer feature is checked at run time.
+Minimum version is Android 12 (API 31) for the first releases. Newer features are checked at run time.
+Android 8 to 11 may be added later; on an Android 8 emulator the floating camera picture was black.
 
 ## Offline routing comparison
 
@@ -63,7 +64,7 @@ Minimum version is Android 8.0 (API 26). Each newer feature is checked at run ti
 | Car / motorcycle | Car and moped profiles included; motorcycle needs a custom profile | Yes | Yes |
 | Bangladesh data | 4 ready-made tiles, about 136 MB | Must be built by us | Must be built by us |
 
-**Recommendation: BRouter.** It is pure Java, so it suits every processor type and old Android versions, and data exists for
+**Recommendation: BRouter.** It is pure Java, so it suits every processor type, and data exists for
 Bangladesh today. Bangla phrases are ours to write in either case.
 
 Still to check before Phase 5: how BRouter resolves as a Gradle dependency, route speed on a phone, and Bangla support in

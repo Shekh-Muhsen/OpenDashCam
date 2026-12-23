@@ -137,7 +137,6 @@ private fun LabApp() {
                         buildList {
                             add(Manifest.permission.CAMERA)
                             if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
-                            if (Build.VERSION.SDK_INT <= 28) add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                         }.toTypedArray(),
                     )
                 },
