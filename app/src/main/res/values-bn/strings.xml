@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">OpenDashCam</string>
+    <string name="title">ধাপ ০ পরীক্ষা</string>
+    <string name="parked">শুধু গাড়ি থামিয়ে পরীক্ষা করুন।</string>
+    <string name="intro">আপনার ফোন ক্যামেরার সঙ্গে গুগল ম্যাপস রেকর্ড করতে পারে কি না, তা এই পরীক্ষায় দেখা হয়।</string>
+    <string name="destination">গন্তব্য</string>
+    <string name="layout_a">পরীক্ষা A: ক্যামেরা বড়, ম্যাপস ছোট</string>
+    <string name="layout_b">পরীক্ষা B: ম্যাপস বড়, ক্যামেরা ছোট</string>
+    <string name="layout_c">পরীক্ষা C: যেকোনো অ্যাপের ওপর ভাসমান ক্যামেরা</string>
+    <string name="maps_missing">গুগল ম্যাপস ইনস্টল করা নেই, তাই পরীক্ষা A ও B দেখানো হচ্ছে না।</string>
+    <string name="privacy_warning">স্ক্রিন রেকর্ডে নোটিফিকেশন ও মেসেজসহ স্ক্রিনের সবকিছু সেভ হয়। আগে ব্যক্তিগত অ্যাপ বন্ধ করুন।</string>
+    <string name="need_camera">ক্যামেরার অনুমতি দিন। এই ছবিই রেকর্ড হয়।</string>
+    <string name="need_overlay">ম্যাপসের ওপর ভাসমান ক্যামেরা ও বোতাম দেখাতে \"অন্য অ্যাপের ওপর দেখানো\" চালু করুন।</string>
+    <string name="allow">অনুমতি দিন</string>
+    <string name="open_settings">সেটিংস খুলুন</string>
+    <string name="guide_a">ম্যাপসে নেভিগেশন শুরু করুন। হোম চাপুন, ম্যাপস ছোট হয়ে যাবে। তারপর OpenDashCam নোটিফিকেশনে চাপুন।</string>
+    <string name="pip_missing">ম্যাপসের ছোট উইন্ডো আসেনি?</string>
+    <string name="open_maps">আবার ম্যাপস খুলুন</string>
+    <string name="pause">বিরতি</string>
+    <string name="resume">আবার শুরু</string>
+    <string name="stop">থামান</string>
+    <string name="open_app">অ্যাপ</string>
+    <string name="rec">REC %1$s</string>
+    <string name="paused">বিরতি %1$s</string>
+    <string name="saving">ভিডিও সেভ হচ্ছে</string>
+    <string name="channel">রেকর্ডিং</string>
+    <string name="notif_return">ক্যামেরায় ফিরতে চাপুন</string>
+    <string name="notif_saved">ভিডিও Movies/OpenDashCam ফোল্ডারে সেভ হয়েছে</string>
+    <string name="notif_ended">অ্যান্ড্রয়েড স্ক্রিন রেকর্ড বন্ধ করেছে। ভিডিও সেভ আছে।</string>
+    <string name="notif_failed">রেকর্ডিং ব্যর্থ হয়েছে। অ্যাপ খুলে রিপোর্ট শেয়ার করুন।</string>
+    <string name="report">পরীক্ষার রিপোর্ট</string>
+    <string name="share_report">রিপোর্ট শেয়ার করুন</string>
+    <string name="consent_denied">স্ক্রিন রেকর্ডের অনুমতি দেওয়া হয়নি, তাই কিছু রেকর্ড হয়নি।</string>
+    <string name="camera_preview">সরাসরি ক্যামেরা</string>
+</resources>

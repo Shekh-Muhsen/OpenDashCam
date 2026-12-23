@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">OpenDashCam</string>
+    <string name="title">Phase 0 test</string>
+    <string name="parked">Test while parked only.</string>
+    <string name="intro">This test checks whether your phone can record Google Maps together with the camera.</string>
+    <string name="destination">Destination</string>
+    <string name="layout_a">Test A: camera full screen, Maps small</string>
+    <string name="layout_b">Test B: Maps full screen, camera small</string>
+    <string name="layout_c">Test C: floating camera over any app</string>
+    <string name="maps_missing">Google Maps is not installed, so tests A and B are hidden.</string>
+    <string name="privacy_warning">Screen recording saves everything on the screen, including notifications and messages. Close private apps first.</string>
+    <string name="need_camera">Allow the camera. It is the picture that is recorded.</string>
+    <string name="need_overlay">Allow \"Display over other apps\" to show the floating camera and buttons on top of Maps.</string>
+    <string name="allow">Allow</string>
+    <string name="open_settings">Open settings</string>
+    <string name="guide_a">In Maps, start navigation. Press Home so Maps becomes a small window. Then tap the OpenDashCam notification.</string>
+    <string name="pip_missing">Maps small window did not appear?</string>
+    <string name="open_maps">Open Maps again</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="open_app">App</string>
+    <string name="rec">REC %1$s</string>
+    <string name="paused">PAUSED %1$s</string>
+    <string name="saving">Saving video</string>
+    <string name="channel">Recording</string>
+    <string name="notif_return">Tap to return to the camera</string>
+    <string name="notif_saved">Video saved in Movies/OpenDashCam</string>
+    <string name="notif_ended">Android ended the screen capture. Your video is saved.</string>
+    <string name="notif_failed">Recording failed. Open the app and share the test report.</string>
+    <string name="report">Test report</string>
+    <string name="share_report">Share test report</string>
+    <string name="consent_denied">Screen recording was not allowed, so nothing was recorded.</string>
+    <string name="camera_preview">Live camera</string>
+</resources>
