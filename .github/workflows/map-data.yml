@@ -1,0 +1,28 @@
+name: Copy routing data
+# Copies the Bangladesh routing squares to this repository's "map-data" release.
+# After the repository is public, set this address in the app under Settings > Routing data address:
+# https://github.com/<owner>/OpenDashCam/releases/download/map-data
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        run: |
+          for t in E85_N20 E85_N25 E90_N20 E90_N25; do
+            curl -sSfL --retry 3 -A OpenDashCam-CI -O "https://brouter.de/brouter/segments4/$t.rd5"
+          done
+          sha256sum *.rd5 > SHA256SUMS.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release view map-data > /dev/null 2>&1 || gh release create map-data --prerelease --title "Routing data: Bangladesh" \
+            --notes "Made by BRouter from OpenStreetMap data. © OpenStreetMap contributors, ODbL."
+          gh release upload map-data *.rd5 SHA256SUMS.txt --clobber

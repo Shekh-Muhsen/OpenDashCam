@@ -25,6 +25,10 @@ Push a tag such as `v0.1.0`. GitHub builds, signs and publishes the APK, AAB and
 [Architecture and Android limits](docs/ARCHITECTURE.md) · [Signing keys](docs/SIGNING.md) · [Privacy](PRIVACY.md) ·
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
 
+## Routing data
+
+Run **Actions > Copy routing data** to keep your own copy of the Bangladesh data, then enter its address in Settings.
+
 ## Safety
 
 Set up the app while parked. A passenger should use the phone during road tests.
