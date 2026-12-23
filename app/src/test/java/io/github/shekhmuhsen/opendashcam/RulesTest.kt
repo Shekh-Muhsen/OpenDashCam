@@ -73,8 +73,8 @@ class RulesTest {
         assertEquals(556.0, a.toTurn, 3.0); assertFalse(a.offRoute); assertEquals(5, a.turn!!.command)
         val say = TurnAnnouncer(false)
         assertNull(say.next(a, 10.0))
-        assertEquals("In 200 meters, turn right", say.next(f.update(GeoPos(23.008, 90.0)), 10.0))
-        assertNull(say.next(f.update(GeoPos(23.0082, 90.0)), 10.0))
+        assertEquals("In 200 meters, turn right", say.next(f.update(GeoPos(23.0081, 90.0)), 10.0))
+        assertNull(say.next(f.update(GeoPos(23.0083, 90.0)), 10.0))
         assertEquals("turn right", say.next(f.update(GeoPos(23.0098, 90.0)), 10.0))
         assertNull(f.update(GeoPos(23.01, 90.002)).turn)
         repeat(2) { assertFalse(f.update(GeoPos(23.02, 90.02)).offRoute) }

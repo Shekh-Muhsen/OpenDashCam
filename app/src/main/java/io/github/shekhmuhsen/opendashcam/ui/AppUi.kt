@@ -204,7 +204,7 @@ private fun DriveScreen(model: MainViewModel, ui: TripUi, startNow: Boolean, onS
         awaitEachGesture { awaitFirstDown(false, PointerEventPass.Initial); touched = System.currentTimeMillis() }
     }) {
         val wide = LocalConfiguration.current.let { it.screenWidthDp > it.screenHeightDp }
-        if (camera) BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        if (camera) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val shape = when {
                 ui.google -> Modifier.fillMaxSize()
                 ui.active -> Modifier.aspectRatio(ui.width / ui.height.toFloat(), wide)
