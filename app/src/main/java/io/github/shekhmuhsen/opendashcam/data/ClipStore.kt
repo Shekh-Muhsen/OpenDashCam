@@ -71,6 +71,8 @@ class ClipStore @Inject constructor(
         }
     } catch (_: RuntimeException) { 0L }
 
+    fun uri(clip: Clip): Uri = File(clip.path).toUri()
+
     /** Adds a file to the phone's own gallery. */
     fun publish(name: String, mime: String, write: (OutputStream) -> Unit): Uri {
         val video = mime.startsWith("video")

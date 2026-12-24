@@ -22,17 +22,23 @@ class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
     private val small = mutableStateOf(false)
     private val startNow = mutableStateOf(false)
+    private val history = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) startNow.value = intent.getBooleanExtra(StartNotice.EXTRA_START, false)
-        setContent { AppUi(model, small.value, startNow.value) { startNow.value = false } }
+        if (savedInstanceState == null) read(intent)
+        setContent { AppUi(model, small.value, startNow.value, history.value) { startNow.value = false; history.value = false } }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        read(intent)
+    }
+
+    private fun read(intent: Intent) {
         if (intent.getBooleanExtra(StartNotice.EXTRA_START, false)) startNow.value = true
+        if (intent.getBooleanExtra(EXTRA_HISTORY, false)) history.value = true
     }
 
     override fun onStart() { super.onStart(); TripBus.screenVisible.value = true }
@@ -55,4 +61,6 @@ class MainActivity : ComponentActivity() {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
         small.value = isInPictureInPictureMode
     }
+
+    companion object { const val EXTRA_HISTORY = "history" }
 }

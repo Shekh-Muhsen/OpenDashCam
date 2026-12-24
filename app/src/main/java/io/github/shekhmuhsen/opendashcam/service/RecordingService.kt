@@ -37,6 +37,7 @@ import android.util.Log
 import android.view.Display
 import android.view.KeyEvent
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
@@ -249,7 +250,9 @@ class RecordingService : LifecycleService(), LocationListener, SensorEventListen
             release()
             sounds.play(Cue.DONE)
             Log.i("OpenDashCam", "Trip saved real ${ui.recordedMs} video ${ui.videoMs}")
-            result(tr("Trip saved", "যাত্রা সেভ হয়েছে") + "  " + formatTime(ui.videoMs))
+            val saved = tr("Recording saved", "রেকর্ডিং সেভ হয়েছে") + "  " + formatTime(ui.videoMs)
+            result(saved, history = true)
+            Toast.makeText(this@RecordingService, saved, Toast.LENGTH_LONG).show()
             TripBus.ui.value = TripUi()
             ServiceCompat.stopForeground(this@RecordingService, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -532,7 +535,8 @@ class RecordingService : LifecycleService(), LocationListener, SensorEventListen
 
     private fun refresh() = notifications.notify(NOTE, notification())
 
-    private fun openApp() = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+    private fun openApp(history: Boolean = false) = PendingIntent.getActivity(this, if (history) 1 else 0,
+        Intent(this, MainActivity::class.java).putExtra(MainActivity.EXTRA_HISTORY, history), PendingIntent.FLAG_IMMUTABLE)
 
     private fun notification(): Notification {
         fun action(label: String, name: String, code: Int) = NotificationCompat.Action(0, label,
@@ -546,8 +550,8 @@ class RecordingService : LifecycleService(), LocationListener, SensorEventListen
             .addAction(action(tr("Highlight", "হাইলাইট"), HIGHLIGHT, 2)).addAction(action(tr("Stop", "থামান"), STOP, 3)).build()
     }
 
-    private fun result(text: String) = notifications.notify(RESULT, NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_notification)
-        .setContentTitle(getString(R.string.app_name)).setContentText(text).setContentIntent(openApp()).setAutoCancel(true).build())
+    private fun result(text: String, history: Boolean = false) = notifications.notify(RESULT, NotificationCompat.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_notification)
+        .setContentTitle(getString(R.string.app_name)).setContentText(text).setContentIntent(openApp(history)).setAutoCancel(true).build())
 
     // ---- screen capture for Google Maps mode
 

@@ -1,5 +1,8 @@
 package io.github.shekhmuhsen.opendashcam.vlog
 
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.Mutex
+import java.io.RandomAccessFile
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -92,6 +95,37 @@ class Exporter @Inject constructor(@ApplicationContext private val context: Cont
             }
             return withContext(Dispatchers.IO) { store.publish(out.name, "video/mp4") { o -> out.inputStream().use { it.copyTo(o) } } }
         } finally { out.delete() }
+    }
+
+    private val indexing = Mutex()
+
+    /**
+     * Clips are recorded in small fragments, so that a crash cannot spoil them, but players cannot jump inside such files.
+     * This rewrites a clip once as an ordinary MP4 with an index. The pictures are copied, not re-encoded.
+     */
+    suspend fun makeSeekable(clip: Clip) = indexing.withLock {
+        withContext(Dispatchers.IO) {
+            val file = File(clip.path)
+            if (!file.exists() || !fragmented(file) || file.parentFile!!.usableSpace < 2 * file.length()) return@withContext
+            val copy = File("${clip.path}.tmp")
+            try {
+                // The clip can be deleted meanwhile, and must then stay deleted.
+                if (join(listOf(file), copy) && abs(store.duration(copy) - clip.videoMs) < 2_000 && file.exists() && copy.renameTo(file)) dao.resize(clip.id, file.length())
+            } catch (e: IOException) { Log.w("OpenDashCam", "Clip keeps its first form", e) } finally { copy.delete() }
+        }
+    }
+
+    private fun fragmented(file: File): Boolean = RandomAccessFile(file, "r").use { f ->
+        var at = 0L
+        while (at + 8 <= f.length()) {
+            f.seek(at)
+            val size = f.readInt().toLong() and 0xFFFFFFFFL
+            val type = f.readInt()
+            if (type == 0x6D6F6F66) return true // "moof"
+            at += if (size == 1L) f.readLong() else size
+            if (size == 0L || size in 2..7) return false
+        }
+        false
     }
 
     /** Returns false when the clips differ, so that they must be re-encoded. */

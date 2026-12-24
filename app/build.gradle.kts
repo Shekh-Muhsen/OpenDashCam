@@ -72,6 +72,8 @@ dependencies {
     implementation(libs.media3.muxer)
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
     implementation(libs.maplibre)
     implementation(libs.okhttp)
     // Lets Hilt read code from this Kotlin version.

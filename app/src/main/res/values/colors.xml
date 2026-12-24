@@ -3,4 +3,7 @@
     <color name="panel">#CC101418</color>
     <color name="amber">#FFC233</color>
     <color name="rec">#E5484D</color>
+    <color name="float_panel">#B3101418</color>
+    <color name="float_button">#2A323A</color>
+    <color name="ripple">#40FFFFFF</color>
 </resources>

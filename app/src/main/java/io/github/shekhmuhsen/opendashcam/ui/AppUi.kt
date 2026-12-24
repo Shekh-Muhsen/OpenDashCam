@@ -17,6 +17,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -122,7 +123,7 @@ enum class Page { DRIVE, MAP, TRIPS, SETTINGS, CHECK, SPORT }
 fun granted(context: Context, permission: String) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, onStarted: () -> Unit) {
+fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, history: Boolean, onStarted: () -> Unit) {
     val prefs by model.settings.flow.collectAsStateWithLifecycle()
     val context = LocalContext.current
     Lang.bangla = prefs(K.language).ifEmpty { LocalConfiguration.current.locales[0].language } == "bn"
@@ -143,6 +144,7 @@ fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, onStarted: ()
         Surface(Modifier.fillMaxSize()) {
             val ui by TripBus.ui.collectAsStateWithLifecycle()
             var page by rememberSaveable { mutableStateOf(Page.DRIVE) }
+            LaunchedEffect(history) { if (history) { page = Page.TRIPS; onStarted() } }
             BackHandler(page != Page.DRIVE) { page = Page.DRIVE }
             // While moving, only the driving screen is allowed.
             LaunchedEffect(ui.active && ui.kmh > 10) { if (ui.active && ui.kmh > 10) page = Page.DRIVE }
@@ -283,9 +285,10 @@ private fun BoxScope.Ready(model: MainViewModel, maps: Boolean, begin: () -> Uni
     val mbps = if (prefs(K.highQuality)) SizeRules.HIGH_MBPS
     else SizeRules.mbps(prefs(K.sizeMb), SizeOption.valueOf(prefs(K.sizeOption)), speed, if (prefs(K.better)) 4.0 else 1.33)
     val q = SizeRules.quality(mbps)
+    val trips by model.trips.collectAsStateWithLifecycle()
     var warn by remember { mutableStateOf(false) }
     Row(Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(8.dp).horizontalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-        Pill(tr("Trips", "যাত্রা")) { open(Page.TRIPS) }
+        Pill(tr("Recordings", "রেকর্ডিং")) { open(Page.TRIPS) }
         Pill(tr("Map", "ম্যাপ")) { open(Page.MAP) }
         Pill(tr("Check", "পরীক্ষা")) { open(Page.CHECK) }
         if (prefs(K.sport)) Pill(tr("Sport", "স্পোর্ট")) { open(Page.SPORT) }
@@ -316,8 +319,15 @@ private fun BoxScope.Ready(model: MainViewModel, maps: Boolean, begin: () -> Uni
                 .format(perHour.roundToInt(), formatTime((3_600_000 / speed).toLong()), q.shortSide, q.fps, SizeRules.hoursLeft(model.store.freeBytes(), mbps, speed).toInt()),
             color = Color.White, fontSize = 13.sp,
         )
-        Button(begin, Modifier.fillMaxWidth().heightIn(min = 76.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(Rec, Color.White)) {
-            Text("REC", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            // Like a camera app: the last recording is next to the button.
+            trips.firstOrNull()?.let { last ->
+                Box(Modifier.size(76.dp).clip(RoundedCornerShape(16.dp)).border(2.dp, Color.White.copy(.7f), RoundedCornerShape(16.dp))
+                    .clickable { open(Page.TRIPS) }.semantics { contentDescription = tr("Last recording", "শেষ রেকর্ডিং") }) { Thumb(last.clips.last(), Modifier.fillMaxSize()) }
+            }
+            Button(begin, Modifier.weight(1f).heightIn(min = 76.dp), colors = androidx.compose.material3.ButtonDefaults.buttonColors(Rec, Color.White)) {
+                Text("REC", fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            }
         }
     }
     if (warn) AlertDialog({ warn = false }, { TextButton({ warn = false }) { Text("OK") } },

@@ -75,6 +75,7 @@ interface TripDao {
     @Query("SELECT COALESCE(SUM(bytes), 0) FROM Clip") suspend fun totalBytes(): Long
     @Query("SELECT path FROM Clip") suspend fun paths(): List<String>
     @Query("UPDATE Clip SET locked = :locked WHERE id = :id") suspend fun lock(id: Long, locked: Boolean)
+    @Query("UPDATE Clip SET bytes = :bytes WHERE id = :id") suspend fun resize(id: Long, bytes: Long)
     @Query("DELETE FROM Clip WHERE id = :id") suspend fun deleteClip(id: Long)
     @Query("DELETE FROM Trip WHERE id = :id") suspend fun deleteTrip(id: Long)
     @Query("DELETE FROM Event WHERE tripId = :id") suspend fun deleteEvents(id: Long)

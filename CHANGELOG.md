@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Floating window: new look, a clear Stop button that asks once, and a button to make the window small.
+- Recordings page grouped by day, a player inside the app that can jump and change speed, and the last recording next to REC.
 
 ## 0.1.0 - 2026-12-24
 First release. Tested on Android 12 and 17 emulators, not yet on a real phone.

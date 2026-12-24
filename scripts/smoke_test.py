@@ -133,7 +133,17 @@ def main():
         send("toggle"); wait_log("Resumed", i); time.sleep(4)
     send("photo"); send("highlight"); send("impact")
     time.sleep(6)
-    send("stop"); wait_log("Trip saved")
+    # Stop from the floating window asks first. The window is not visible to uiautomator, so its places come from the log.
+    def press(name, dx=0):
+        x, y, w, h = map(int, re.findall(rf"Floating {name} at (\d+),(\d+) size (\d+)x(\d+)", log())[-1])
+        sh(f"input tap {x + w // 2 + int(w * dx)} {y + h // 2}")
+    press("stop"); wait_log("Floating confirm"); time.sleep(1); shot("3-floating-stop")
+    check(log().count("Trip saved") == 0, "one tap on Stop does not end the recording")
+    press("confirm", 1.1); time.sleep(3)
+    check(log().count("Trip saved") == 0, "No keeps recording")
+    press("stop"); wait_log("Floating confirm", 2); time.sleep(1)
+    press("confirm"); wait_log("Trip saved")
+    check(True, "Stop works in the floating window")
     # Trips 2 and 3: faster recording.
     for n, speed in ((2, "5x"), (3, "10x")):
         sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
@@ -181,8 +191,23 @@ def main():
 
     # Join a whole trip without re-encoding.
     sh(f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity")
-    tap(r"^Trips\|"); time.sleep(3); shot("5-trips")
-    sh("input tap 540 420"); time.sleep(2); shot("6-trip")
+    time.sleep(2); shot("5-ready-again")
+    tap(r"^Recordings\|"); time.sleep(3); shot("5-recordings")
+    # The newest recording is short. When it has ended, its controls stay on the screen.
+    tap(r"\|Play recording$"); wait_log("Player ready seekable true"); wait_log("Player ended")
+    time.sleep(2); shot("5-player")
+    bar = next((n for n in nodes() if n.get("resource-id", "").endswith("exo_progress")), None)
+    check(bar is not None, "player shows its time bar")
+    if bar is not None:
+        x1, y1, x2, y2 = map(int, re.findall(r"\d+", bar.get("bounds")))
+        sh(f"input tap {x1 + (x2 - x1) // 3} {(y1 + y2) // 2}"); wait_log("Player moved to")
+        moved = int(re.findall(r"Player moved to (\d+)", log())[-1])
+        length = int(re.findall(r"Player ready seekable true length (\d+)", log())[-1])
+        check(0.15 < moved / length < 0.5, f"jump inside the video: {moved} of {length} ms")
+        wait_log("Player ended", 2)
+    check("Clip cannot be played" not in log(), "clips play")
+    sh("input keyevent KEYCODE_BACK"); time.sleep(2)
+    tap(r"km/h\|"); time.sleep(3); shot("6-trip")
     tap(r"^Save to phone\|")
     end = time.time() + 60
     while time.time() < end and ".mp4" not in sh("ls /sdcard/Movies/OpenDashCam", check=False):
