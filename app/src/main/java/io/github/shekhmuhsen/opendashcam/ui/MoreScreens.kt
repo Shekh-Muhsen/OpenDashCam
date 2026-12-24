@@ -224,7 +224,7 @@ fun UpdateScreen(model: MainViewModel, back: () -> Unit) = PageFrame(tr("App upd
         } }, Modifier.heightIn(min = 52.dp)) { Text(tr("Update now (%d MB)", "এখনই আপডেট (%d MB)").format(found.megabytes)) }
     }
     if (newest && found == null) Text(tr("You have the newest version.", "আপনার কাছে সর্বশেষ সংস্করণ আছে।"))
-    else if (job.isNotEmpty()) Text(job)
+    else if (job.isNotEmpty() && job != "$name: ${tr("done", "শেষ")}") Text(job) // "done" after a check would sound like an installed update
 }
 
 @SuppressLint("BatteryLife")
