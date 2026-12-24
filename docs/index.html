@@ -23,7 +23,7 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--text);font:1.06rem/1.6 system-ui,sans-serif}
 main,header,footer{max-width:62rem;margin:auto;padding:0 1.25rem}
-header{padding-top:4rem}
+header{padding-top:3.5rem}
 h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.08;margin:0 0 1rem;max-width:16ch;text-wrap:balance}
 h2{font-size:1.6rem;margin:3.5rem 0 .8rem}
 h3{font-size:1.1rem;margin:0 0 .2rem}
@@ -32,7 +32,19 @@ p{max-width:65ch;margin:.4rem 0}
 a{color:var(--amber)}
 .get{display:inline-block;margin:1.4rem 0 .6rem;padding:1rem 1.8rem;border-radius:.8rem;background:var(--amber);color:var(--ink);font-weight:700;text-decoration:none}
 a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
-.scene{width:100%;height:auto;margin-top:2.5rem;border-radius:1rem;display:block}
+.hero{display:grid;grid-template:"intro phone" auto "how phone" 1fr/minmax(0,1fr) minmax(0,20rem);gap:1.5rem 3.5rem}
+.intro{grid-area:intro}.how{grid-area:how}
+.phone{grid-area:phone;width:100%;height:auto;display:block}
+.off{display:none}
+.steps{margin:0;padding-left:1.6rem;font-size:1.1rem}
+.steps li{padding:.45rem 0 .45rem .4rem;color:var(--soft)}
+.steps li::marker{font-weight:700}
+.steps .now{color:var(--text)}
+.steps .now::marker{color:var(--amber)}
+#motion{margin-top:1rem;min-height:2.9rem;padding:.5rem 1.2rem;border:1px solid var(--soft);border-radius:.8rem;background:none;color:var(--text);font:inherit;cursor:pointer}
+#motion:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.small{font-size:.92rem}
+@media(max-width:46rem){.hero{grid-template:"intro" "phone" "how"/minmax(0,1fr)}.phone{max-width:17rem;margin:auto}}
 .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1.6rem 2.2rem}
 table{border-collapse:collapse;width:100%;max-width:40rem}
 td,th{text-align:left;padding:.55rem .8rem .55rem 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
@@ -42,19 +54,34 @@ footer{padding:4rem 1.25rem 3rem;color:var(--soft)}
 </style>
 </head>
 <body>
-<header>
+<header class="hero">
+<div class="intro">
 <h1>Open source dash cam app for Android</h1>
 <p class="soft">OpenDashCam records the road with your speed, route and time in the picture. It is free, has no ads, and needs no account.</p>
 <a class="get" href="https://github.com/Shekh-Muhsen/OpenDashCam/releases/latest">Download the APK</a>
 <p class="soft">Android 12 or newer. English and Bangla.</p>
-<svg class="scene" viewBox="0 0 960 440" role="img" aria-label="Drawing of a recording: a road with a REC timer, a speed of 48 km/h and a small map with the next turn">
-<rect width="960" height="440" fill="#27323c"/><path d="M0 230h960v210H0z" fill="#1a2229"/><path d="M430 230h100l290 210H140z" fill="#38434d"/>
-<path d="M477 250h6l3 34h-12zM472 306h16l6 48h-28zM463 378h34l8 62h-50z" fill="#e9edf0"/>
-<rect x="28" y="28" width="176" height="46" rx="8" fill="#101418"/><circle cx="52" cy="51" r="8" fill="#e5484d"/><text x="70" y="59" fill="#fff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">REC 10:00</text>
-<text x="30" y="396" fill="#fff" font-family="system-ui,sans-serif" font-size="84" font-weight="700">48</text><text x="136" y="396" fill="#fff" font-family="system-ui,sans-serif" font-size="24">km/h</text>
-<rect x="716" y="28" width="216" height="250" rx="12" fill="#101418"/><path d="M716 210l216-60M770 28v250M860 28l20 250" stroke="#46525d" stroke-width="7"/><path d="M826 262v-96l64-18V64" fill="none" stroke="#ffc233" stroke-width="9" stroke-linejoin="round"/><path d="M826 246l13 28-13-6-13 6z" fill="#fff"/>
-<rect x="716" y="286" width="216" height="46" rx="8" fill="#101418"/><text x="734" y="317" fill="#fff" font-family="system-ui,sans-serif" font-size="22" font-weight="700">↱ 250 m</text>
-</svg>
+</div>
+<svg class="phone" viewBox="-10 -10 380 820" role="img" aria-label="Animated drawing of the app on a phone: recording starts, the speed and map show over the road, the recording continues in a floating window, is stopped there, and is played back">
+<defs><clipPath id="screen"><rect width="360" height="800" rx="34"/></clipPath><clipPath id="mapclip"><rect x="223" y="143" width="129" height="129" rx="4"/></clipPath>
+<g id="road"><rect width="360" height="800" fill="#7f97a8"/><path d="M0 330l70-46 60 30 80-62 70 48 80-34v90H0z" fill="#566b7a"/><path d="M0 330h360v470H0z" fill="#33433c"/><path d="M172 330h16l262 470H-90z" fill="#3b444d"/><path class="dash" fill="#e9edf0"/><path class="dash" fill="#e9edf0"/><path class="dash" fill="#e9edf0"/><path class="dash" fill="#e9edf0"/><path class="dash" fill="#e9edf0"/><path class="dash" fill="#e9edf0"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/><path class="post" fill="#12181d"/></g></defs>
+<rect x="-9" y="-9" width="378" height="818" rx="43" fill="#050708" stroke="#46525d" stroke-width="2"/>
+<g clip-path="url(#screen)" font-family="system-ui,sans-serif">
+<g id="s-ready" class="off"><use href="#road"/><rect x="8" y="52" width="102" height="40" rx="20" fill="#101418" stroke="#56616b"/><text x="59" y="77" fill="#fff" font-size="13" text-anchor="middle">Recordings</text><rect x="118" y="52" width="66" height="40" rx="20" fill="#101418" stroke="#56616b"/><text x="151" y="77" fill="#fff" font-size="13" text-anchor="middle">Map</text><rect x="192" y="52" width="74" height="40" rx="20" fill="#101418" stroke="#56616b"/><text x="229" y="77" fill="#fff" font-size="13" text-anchor="middle">Check</text><rect x="274" y="52" width="84" height="40" rx="20" fill="#101418" stroke="#56616b"/><text x="316" y="77" fill="#fff" font-size="13" text-anchor="middle">Settings</text>
+<rect y="440" width="360" height="360" fill="#101418" opacity=".86"/><rect x="10" y="456" width="62" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="41" y="478" fill="#fff" font-size="13" text-anchor="middle">Saver</text><rect x="80" y="456" width="86" height="34" rx="7" fill="none" stroke="#56616b"/><text x="123" y="478" fill="#fff" font-size="13" text-anchor="middle">Dashcam</text><rect x="174" y="456" width="66" height="34" rx="7" fill="none" stroke="#56616b"/><text x="207" y="478" fill="#fff" font-size="13" text-anchor="middle">Travel</text><rect x="248" y="456" width="56" height="34" rx="7" fill="none" stroke="#56616b"/><text x="276" y="478" fill="#fff" font-size="13" text-anchor="middle">Vlog</text><rect x="10" y="502" width="44" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="32" y="524" fill="#fff" font-size="13" text-anchor="middle">1x</text><rect x="62" y="502" width="44" height="34" rx="7" fill="none" stroke="#56616b"/><text x="84" y="524" fill="#fff" font-size="13" text-anchor="middle">2x</text><rect x="114" y="502" width="44" height="34" rx="7" fill="none" stroke="#56616b"/><text x="136" y="524" fill="#fff" font-size="13" text-anchor="middle">3x</text><rect x="166" y="502" width="44" height="34" rx="7" fill="none" stroke="#56616b"/><text x="188" y="524" fill="#fff" font-size="13" text-anchor="middle">5x</text><rect x="218" y="502" width="50" height="34" rx="7" fill="none" stroke="#56616b"/><text x="243" y="524" fill="#fff" font-size="13" text-anchor="middle">10x</text><rect x="10" y="548" width="78" height="34" rx="7" fill="none" stroke="#56616b"/><text x="49" y="570" fill="#fff" font-size="13" text-anchor="middle">100 MB</text><rect x="96" y="548" width="78" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="135" y="570" fill="#fff" font-size="13" text-anchor="middle">200 MB</text><rect x="182" y="548" width="78" height="34" rx="7" fill="none" stroke="#56616b"/><text x="221" y="570" fill="#fff" font-size="13" text-anchor="middle">300 MB</text><rect x="10" y="594" width="86" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="53" y="616" fill="#fff" font-size="13" text-anchor="middle">Open Map</text><rect x="104" y="594" width="122" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="165" y="616" fill="#fff" font-size="13" text-anchor="middle">Floating window</text>
+<rect x="10" y="664" width="340" height="70" rx="35" fill="#e5484d"/><text x="180" y="706.92" fill="#fff" font-size="22" font-weight="700" text-anchor="middle">REC</text></g>
+<g id="s-drive"><use href="#road"/><g id="burn"><rect x="223" y="143" width="129" height="129" rx="4" fill="#161d23"/><g clip-path="url(#mapclip)"><g id="streets" stroke="#46525d" stroke-width="5" fill="none"><path d="M200-400V700M262-400V700M340-400V700M190-330H400M190-230H400M190-130H400M190-30H400M190 70H400M190 170H400M190 270H400M190 370H400"/><path d="M288-400V700" stroke="#ffc233" stroke-width="7"/></g></g><path d="M288 194l10 24-10-6-10 6z" fill="#fff" stroke="#101418" stroke-width="2"/></g><rect x="10" y="52" width="146" height="36" rx="6" fill="#101418" opacity=".8"/><circle class="blink" cx="26" cy="70" r="5" fill="#e5484d"/><text class="timer" x="40" y="77" fill="#fff" font-size="19" font-weight="700">REC 00:12</text><rect x="10" y="94" width="168" height="48" rx="6" fill="#101418" opacity=".8"/><text class="speed" x="20" y="131" fill="#fff" font-size="36" font-weight="700">48 km/h</text>
+<rect x="10" y="574" width="163" height="80" rx="16" fill="#ffc233"/><text x="91.5" y="619.76" fill="#101418" font-size="16" font-weight="700" text-anchor="middle">Pause</text><rect x="187" y="574" width="163" height="80" rx="16" fill="#2f7df6"/><text x="268.5" y="619.76" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Highlight</text><rect x="10" y="667" width="163" height="80" rx="16" fill="#1d252c"/><text x="91.5" y="712.76" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Lock clip</text><rect x="187" y="667" width="163" height="80" rx="16" fill="#e5484d"/><text x="268.5" y="712.76" fill="#fff" font-size="16" font-weight="700" text-anchor="middle">Stop</text></g>
+<g id="s-float" class="off"><rect width="360" height="800" fill="#1b2a3a"/><path d="M0 0h360v210Q190 170 0 330z" fill="#2c4560"/><text x="180" y="130" fill="#fff" font-size="56" text-anchor="middle" font-weight="300">8:24</text><g fill="#46607a"><rect x="236" y="640" width="46" height="46" rx="12"/><rect x="298" y="640" width="46" height="46" rx="12"/><rect x="298" y="578" width="46" height="46" rx="12"/><rect x="236" y="578" width="46" height="46" rx="12"/></g>
+<g id="win"><rect x="10" y="330" width="206" height="350" rx="16" fill="#101418"/><svg x="10" y="330" width="206" height="238" viewBox="0 200 360 416"><use href="#road"/></svg><svg x="140" y="342" width="66" height="66" viewBox="223 143 129 129"><use href="#burn"/></svg><rect x="18" y="340" width="66" height="24" rx="12" fill="#101418" opacity=".85"/><circle class="blink" cx="30" cy="352" r="4" fill="#e5484d"/><text class="clock" x="39" y="357" fill="#fff" font-size="13" font-weight="700">00:26</text><rect x="18" y="534" width="78" height="27" rx="13" fill="#101418" opacity=".85"/><text class="speed" x="27" y="553" fill="#fff" font-size="15" font-weight="700">50 km/h</text>
+<g id="controls"><rect x="18" y="576" width="92" height="44" rx="10" fill="#ffc233"/><text x="64" y="603.04" fill="#101418" font-size="14" font-weight="700" text-anchor="middle">Pause</text><rect x="116" y="576" width="92" height="44" rx="10" fill="#e5484d"/><text x="162" y="603.04" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Stop</text><rect x="18" y="628" width="59" height="42" rx="10" fill="#2b343c"/><text x="47.5" y="655.48" fill="#fff" font-size="18" font-weight="700" text-anchor="middle">★</text><rect x="83" y="628" width="60" height="42" rx="10" fill="#2b343c"/><text x="113" y="653.68" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Lock</text><rect x="149" y="628" width="59" height="42" rx="10" fill="#2b343c"/><text x="178.5" y="653.68" fill="#fff" font-size="13" font-weight="700" text-anchor="middle">Open</text></g>
+<g id="confirm" class="off"><text x="113" y="604" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Stop and save?</text><rect x="18" y="622" width="92" height="46" rx="10" fill="#e5484d"/><text x="64" y="650.04" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">Stop</text><rect x="116" y="622" width="92" height="46" rx="10" fill="#2b343c"/><text x="162" y="650.04" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">No</text></g></g></g>
+<g id="s-list" class="off"><rect width="360" height="800" fill="#101418"/><text x="16" y="88" fill="#fff" font-size="22">Recordings</text><rect x="14" y="108" width="46" height="34" rx="7" fill="#5a4612" stroke="none"/><text x="37" y="130" fill="#fff" font-size="13" text-anchor="middle">All</text><rect x="68" y="108" width="72" height="34" rx="7" fill="none" stroke="#56616b"/><text x="104" y="130" fill="#fff" font-size="13" text-anchor="middle">Locked</text><text x="14" y="172" fill="#ffc233" font-size="13" font-weight="700">Today</text><g><rect x="14" y="186" width="332" height="92" rx="10" fill="#232a31"/><svg x="22" y="194" width="76" height="76" viewBox="0 300 360 360"><use href="#road"/></svg><circle cx="60" cy="232" r="14" fill="#101418" opacity=".8"/><path d="M56 225l11 7-11 7z" fill="#fff"/><text x="112" y="220" fill="#fff" font-size="18">8:24 AM</text><text x="112" y="244" fill="#c9d1d8" font-size="13">0.4 km · top 50 km/h</text><text x="112" y="263" fill="#9aa6b0" font-size="12">1 clip</text></g><g><rect x="14" y="290" width="332" height="92" rx="10" fill="#232a31"/><svg x="22" y="298" width="76" height="76" viewBox="0 300 360 360"><use href="#road"/></svg><circle cx="60" cy="336" r="14" fill="#101418" opacity=".8"/><path d="M56 329l11 7-11 7z" fill="#fff"/><text x="112" y="324" fill="#fff" font-size="18">7:50 AM</text><text x="112" y="348" fill="#c9d1d8" font-size="13">12 km · top 62 km/h</text><text x="112" y="367" fill="#9aa6b0" font-size="12">9 clips</text></g><g><rect x="14" y="394" width="332" height="92" rx="10" fill="#232a31"/><svg x="22" y="402" width="76" height="76" viewBox="0 300 360 360"><use href="#road"/></svg><circle cx="60" cy="440" r="14" fill="#101418" opacity=".8"/><path d="M56 433l11 7-11 7z" fill="#fff"/><text x="112" y="428" fill="#fff" font-size="18">7:05 AM</text><text x="112" y="452" fill="#c9d1d8" font-size="13">6.1 km · top 48 km/h</text><text x="112" y="471" fill="#9aa6b0" font-size="12">5 clips</text></g></g>
+<g id="s-play" class="off"><use href="#road"/><use href="#burn"/><rect width="360" height="92" fill="#000"/><text x="16" y="64" fill="#fff" font-size="15" font-weight="700">Today 8:24 AM</text><rect x="10" y="104" width="118" height="30" rx="5" fill="#101418" opacity=".8"/><circle cx="24" cy="119" r="5" fill="#e5484d"/><text class="timer" x="36" y="125" fill="#fff" font-size="15" font-weight="700">REC 00:05</text><text class="speed" x="14" y="668" fill="#fff" font-size="38" font-weight="700">50 km/h</text><rect y="690" width="360" height="110" fill="#000"/><path d="M16 716h328" stroke="#46525d" stroke-width="4" stroke-linecap="round"/><path id="bar" d="M16 716h80" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M168 738h8v26h-8zM184 738h8v26h-8z" fill="#fff"/></g>
+<text x="26" y="30" fill="#fff" font-size="14">8:24</text><rect x="120" y="786" width="120" height="4" rx="2" fill="#fff" opacity=".8"/>
+<circle id="finger" class="off" r="22" fill="#fff" opacity=".45" stroke="#fff" stroke-width="2"/>
+</g></svg>
+<div class="how"><ol class="steps"><li>Tap REC.</li><li>Your speed and map are saved in the video.</li><li>Open other apps. Recording continues in a floating window.</li><li>Stop from the floating window.</li><li>Play the trip in the app.</li></ol>
+<button id="motion" type="button" hidden>Pause animation</button><p class="soft small">This is a drawing of the app, not road footage.</p></div>
 </header>
 <main>
 <h2>What it does</h2>
@@ -65,6 +92,7 @@ footer{padding:4rem 1.25rem 3rem;color:var(--soft)}
 <div><h3>Time lapse dash cam</h3><p class="soft">Record at 1x to 10x. Extra frames are skipped before encoding, so a 5x trip stays small.</p></div>
 <div><h3>Motorcycle dash cam app</h3><p class="soft">Bigger buttons, motorcycle routes, and impact detection that ignores bumps.</p></div>
 <div><h3>Pause without ending the trip</h3><p class="soft">Pause from the app, the window, the notification, a headset or by voice. The app reminds you if you drive off while paused.</p></div>
+<div><h3>Recordings in one place</h3><p class="soft">Trips are grouped by day. Play them in the app, jump to any point and change the speed.</p></div>
 <div><h3>Loop recording</h3><p class="soft">Old clips are deleted first. Locked clips and impacts are kept.</p></div>
 <div><h3>Travel vlog tools</h3><p class="soft">Recaps of 30, 60 or 90 seconds with a route card, in 16:9 or 9:16.</p></div>
 <div><h3>Works with Google Maps</h3><p class="soft">Record your screen with Google Maps and the camera together. No Maps key is needed.</p></div>
@@ -89,5 +117,42 @@ footer{padding:4rem 1.25rem 3rem;color:var(--soft)}
 <p><a href="https://github.com/Shekh-Muhsen/OpenDashCam">Source code</a> · <a href="https://github.com/Shekh-Muhsen/OpenDashCam/blob/main/PRIVACY.md">Privacy</a> · <a href="https://github.com/Shekh-Muhsen/OpenDashCam/issues">Report a problem</a></p>
 <p>Map data © OpenStreetMap contributors. Google Maps and YouTube are trademarks of Google LLC. This project is not affiliated with Google.</p>
 </footer>
+<script>
+(()=>{
+const $=q=>document.querySelector(q),all=q=>[...document.querySelectorAll(q)];
+// Start second of each screen, and the step that it belongs to.
+const scenes=[['ready',0],['drive',2.4],['float',7.6],['list',14],['play',16.2]],END=21;
+const taps=[[1.6,180,699],[11,162,598],[12.8,64,645],[15.6,180,232]];
+const steps=[[0,0],[2.4,1],[7.6,2],[10.6,3],[14,4]];
+const dashes=all('.dash'),posts=all('.post'),timers=all('.timer'),clock=$('.clock'),speeds=all('.speed'),items=all('.steps li'),finger=$('#finger'),button=$('#motion');
+const show=(e,on)=>e.classList.toggle('off',!on);
+const last=(list,t)=>list.filter(x=>x[x.length>2?0:typeof x[0]=='string'?1:0]<=t).pop();
+const two=n=>String(Math.floor(n)).padStart(2,'0');
+const y=p=>330+470*p*p*p;
+let t=0,road=0,before=0,playing=false;
+function draw(dt){
+  const scene=last(scenes,t)[0];
+  for(const [n] of scenes)show($('#s-'+n),n==scene);
+  const kmh=scene=='ready'||scene=='list'?0:scene=='drive'?Math.min(50,Math.round((t-2.4)*20)):scene=='play'?50:49+Math.round(Math.sin(t*2));
+  road+=dt*kmh/50*.42;
+  dashes.forEach((e,i)=>{const p=(i/6+road)%1,q=Math.min(1.05,p+.07),w=7*p*p*p,v=7*q*q*q;e.setAttribute('d',`M${180-w} ${y(p)}h${2*w}L${180+v} ${y(q)}h${-2*v}z`)});
+  posts.forEach((e,i)=>{const p=((i>>1)/5+road)%1,s=p*p*p,x=180+(i%2?1:-1)*(12+330*s);e.setAttribute('d',`M${x-3*s} ${y(p)}v${-90*s}h${6*s}v${90*s}z`)});
+  $('#streets').setAttribute('transform',`translate(0 ${road*170%100})`);
+  const sec=scene=='play'?t-16.2:scene=='drive'?t-2.4:t-2.4;
+  timers.forEach(e=>e.textContent='REC 00:'+two(sec));clock.textContent='00:'+two(sec);
+  speeds.forEach(e=>e.textContent=kmh+' km/h');
+  $('#bar').setAttribute('d',`M16 716h${Math.max(0,Math.min(328,328*(t-16.2)/11))}`);
+  show($('#controls'),t<11.2);show($('#confirm'),t>=11.2);
+  all('.blink').forEach(e=>e.style.opacity=t%1<.6?1:.25);
+  const tap=taps.find(x=>t>x[0]-.45&&t<x[0]+.25);show(finger,!!tap);
+  if(tap){finger.setAttribute('cx',tap[1]);finger.setAttribute('cy',tap[2]);finger.setAttribute('r',t<tap[0]?26:18)}
+  const now=last(steps,t)[1];items.forEach((e,i)=>e.classList.toggle('now',i==now));
+}
+function frame(ms){if(!playing)return;const dt=Math.min(.1,(ms-before)/1000);before=ms;t=(t+dt)%END;draw(dt);requestAnimationFrame(frame)}
+function play(on){playing=on;button.textContent=on?'Pause animation':'Play animation';if(on){before=performance.now();requestAnimationFrame(frame)}}
+button.hidden=false;button.onclick=()=>play(!playing);
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){t=6;draw(1);play(false)}else{draw(0);play(true)}
+})();
+</script>
 </body>
 </html>
