@@ -16,19 +16,20 @@ import io.github.shekhmuhsen.opendashcam.data.K
 import io.github.shekhmuhsen.opendashcam.service.TripBus
 import io.github.shekhmuhsen.opendashcam.ui.AppUi
 import io.github.shekhmuhsen.opendashcam.ui.MainViewModel
+import io.github.shekhmuhsen.opendashcam.ui.Page
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
     private val small = mutableStateOf(false)
     private val startNow = mutableStateOf(false)
-    private val history = mutableStateOf(false)
+    private val open = mutableStateOf<Page?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         if (savedInstanceState == null) read(intent)
-        setContent { AppUi(model, small.value, startNow.value, history.value) { startNow.value = false; history.value = false } }
+        setContent { AppUi(model, small.value, startNow.value, open.value) { startNow.value = false; open.value = null } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -38,7 +39,8 @@ class MainActivity : ComponentActivity() {
 
     private fun read(intent: Intent) {
         if (intent.getBooleanExtra(StartNotice.EXTRA_START, false)) startNow.value = true
-        if (intent.getBooleanExtra(EXTRA_HISTORY, false)) history.value = true
+        if (intent.getBooleanExtra(EXTRA_HISTORY, false)) open.value = Page.TRIPS
+        if (intent.getBooleanExtra(EXTRA_UPDATE, false)) open.value = Page.UPDATE
     }
 
     override fun onStart() { super.onStart(); TripBus.screenVisible.value = true }
@@ -62,5 +64,5 @@ class MainActivity : ComponentActivity() {
         small.value = isInPictureInPictureMode
     }
 
-    companion object { const val EXTRA_HISTORY = "history" }
+    companion object { const val EXTRA_HISTORY = "history"; const val EXTRA_UPDATE = "update" }
 }

@@ -11,6 +11,7 @@
 | You download routing data | brouter.de | The name of the map square |
 | You download voice commands | alphacephei.com | Nothing about you |
 | Place search, and the street name while driving | Your phone's own geocoder, usually Google | Your search text, or your position |
+| Once a day, and when you tap Check for updates | api.github.com, and github.com for the download | Nothing about you. Turn it off in Settings > App updates |
 | You set up YouTube upload | Google | Your own client ID, the sign-in, and the videos you choose |
 
 The map and routing addresses can be changed in Settings. Like any server, these see your IP address.

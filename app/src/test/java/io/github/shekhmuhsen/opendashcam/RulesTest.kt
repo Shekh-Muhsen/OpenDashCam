@@ -5,6 +5,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class RulesTest {
+    @Test fun `only a higher version is an update`() {
+        assertTrue(isNewer("0.1.2", "0.1.1"))
+        assertTrue(isNewer("0.1.10", "0.1.9"))
+        assertTrue(isNewer("1.0", "0.9.9"))
+        assertTrue(isNewer("0.0.2", "0.0.1-test"))
+        assertFalse(isNewer("0.1.1", "0.1.1"))
+        assertFalse(isNewer("0.1", "0.1.0"))
+        assertFalse(isNewer("0.1.0", "0.1.1"))
+        assertFalse(isNewer("broken", "0.1.1"))
+    }
+
     @Test fun `60 real seconds give 60 divided by speed`() {
         for (speed in SizeRules.SPEEDS + listOf(0.5f, 0.25f)) for (fps in listOf(10, 15, 24, 30)) {
             val gate = FrameGate(fps, speed)

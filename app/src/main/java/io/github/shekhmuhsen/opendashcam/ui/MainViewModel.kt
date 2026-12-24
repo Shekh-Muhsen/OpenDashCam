@@ -12,6 +12,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.shekhmuhsen.opendashcam.auto.Update
 import io.github.shekhmuhsen.opendashcam.auto.VoiceCommands
 import io.github.shekhmuhsen.opendashcam.core.GeoPos
 import io.github.shekhmuhsen.opendashcam.data.Clip
@@ -53,6 +54,7 @@ class MainViewModel @Inject constructor(
     /** Text of the running job, or its result. */
     val job = MutableStateFlow("")
     val exported = MutableStateFlow<Uri?>(null)
+    val update = MutableStateFlow<Update?>(null)
     private var searching: Job? = null
     private var working: Job? = null
 

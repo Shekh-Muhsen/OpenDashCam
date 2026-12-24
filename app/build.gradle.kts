@@ -20,6 +20,9 @@ android {
         versionName = env("RELEASE_VERSION") ?: "0.0.${env("BUILD_NUMBER") ?: "1"}"
     }
 
+    // The emulator test points this at its own small server.
+    defaultConfig.buildConfigField("String", "UPDATE_URL", "\"${env("UPDATE_URL") ?: "https://api.github.com/repos/Shekh-Muhsen/OpenDashCam/releases/latest"}\"")
+
     // The workflows decode the keystore from GitHub Secrets into a temporary file.
     val keyFile = env("KEYSTORE_FILE")
     if (keyFile != null) {
@@ -48,7 +51,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     lint { abortOnError = true }
 }
 

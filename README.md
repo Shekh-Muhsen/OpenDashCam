@@ -16,6 +16,11 @@ An open source dash cam and travel vlog app for Android 12 and newer. No ads, no
 Open [the latest release](https://github.com/Shekh-Muhsen/OpenDashCam/releases/latest) and download the APK.
 Test builds: **Actions > Build APK > newest green run > OpenDashCam-APK**.
 
+## Updates
+
+From version 0.1.2, the release app can update itself: **Settings > App updates > Allow updates**. It checks GitHub once a
+day, and the file must match GitHub's checksum and the app's own signing key. Test builds do not update themselves.
+
 ## Make a release
 
 Push a tag such as `v0.1.0`. GitHub builds, signs and publishes the APK, AAB and SHA-256 checksums.

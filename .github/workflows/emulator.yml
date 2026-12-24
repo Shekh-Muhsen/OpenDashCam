@@ -21,9 +21,13 @@ jobs:
           mkdir "$RUNNER_TEMP/routes"
           curl -sSfL -A OpenDashCam-CI https://brouter.de/brouter/segments4/E90_N20.rd5 -o "$RUNNER_TEMP/routes/E90_N20.rd5"
           ROUTE_DATA="$RUNNER_TEMP/routes" ./gradlew :brouter:test
-      - run: ./gradlew assembleDebug
+      - name: Build two versions, so that the update can be tested
+        env: { UPDATE_URL: "http://127.0.0.1:8099/latest.json" }
+        run: |
+          BUILD_NUMBER=1 ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk app-debug.apk
+          BUILD_NUMBER=2 ./gradlew assembleDebug && cp app/build/outputs/apk/debug/app-debug.apk app-update.apk
       - uses: actions/upload-artifact@v7
-        with: { name: smoke-apk, path: app/build/outputs/apk/debug/app-debug.apk, retention-days: 3 }
+        with: { name: smoke-apk, path: app-*.apk, retention-days: 3 }
 
   emulator:
     name: Android API ${{ matrix.api }}
@@ -52,7 +56,7 @@ jobs:
           cores: 4
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back virtualscene
-          script: python3 scripts/smoke_test.py app-debug.apk
+          script: python3 scripts/smoke_test.py app-debug.apk app-update.apk
       - if: always()
         uses: actions/upload-artifact@v7
         with: { name: "smoke-${{ matrix.api }}", path: smoke, retention-days: 7 }

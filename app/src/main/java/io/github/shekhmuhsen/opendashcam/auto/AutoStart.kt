@@ -13,6 +13,7 @@ import androidx.core.content.IntentCompat
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
@@ -72,6 +73,8 @@ class BluetoothStart : BroadcastReceiver() {
 object Jobs {
     fun schedule(context: Context) {
         val work = WorkManager.getInstance(context)
+        if (Updates.supported) work.enqueueUniquePeriodicWork("updates", ExistingPeriodicWorkPolicy.KEEP,
+            PeriodicWorkRequestBuilder<UpdateJob>(1, TimeUnit.DAYS).setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()).build())
         val charging = Constraints.Builder().setRequiresCharging(true).build()
         work.enqueueUniquePeriodicWork("charging", ExistingPeriodicWorkPolicy.KEEP,
             PeriodicWorkRequestBuilder<ChargingJob>(15, TimeUnit.MINUTES).setConstraints(charging).build())

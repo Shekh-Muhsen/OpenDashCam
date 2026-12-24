@@ -82,6 +82,7 @@ object K {
     val youtubeSecret = text("youtubeSecret", "")
     val youtubeToken = text("youtubeToken", "")
     val plateWarned = flag("plateWarned", false)
+    val autoUpdate = flag("autoUpdate", true)
     val theme = text("theme", "DARK")
     val intro = flag("intro", false)
 }

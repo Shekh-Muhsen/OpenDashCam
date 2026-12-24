@@ -145,3 +145,11 @@ object Timing {
     /** Time for the last picture before [end], so that repeating the gap before it ends exactly at [end]. */
     fun lastFrameUs(previous: Long, own: Long, end: Long): Long = if (own > previous && end > own) (previous + end) / 2 else own
 }
+
+/** Compares versions such as 0.1.2; a suffix such as "-test" is ignored. */
+fun isNewer(candidate: String, installed: String): Boolean {
+    fun parts(v: String) = v.substringBefore('-').split('.').map { it.toIntOrNull() ?: 0 }
+    val a = parts(candidate); val b = parts(installed)
+    for (i in 0 until maxOf(a.size, b.size)) { val d = a.getOrElse(i) { 0 } - b.getOrElse(i) { 0 }; if (d != 0) return d > 0 }
+    return false
+}

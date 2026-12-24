@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.shekhmuhsen.opendashcam.auto.Updates
 import io.github.shekhmuhsen.opendashcam.core.SizeOption
 import io.github.shekhmuhsen.opendashcam.core.SportMeter
 import io.github.shekhmuhsen.opendashcam.core.formatSpeed
@@ -52,6 +53,7 @@ import io.github.shekhmuhsen.opendashcam.data.invoke
 import io.github.shekhmuhsen.opendashcam.engine.Codecs
 import io.github.shekhmuhsen.opendashcam.floating.FrontApp
 import io.github.shekhmuhsen.opendashcam.floating.GoogleMaps
+import io.github.shekhmuhsen.opendashcam.service.Phase
 import io.github.shekhmuhsen.opendashcam.service.TripBus
 import io.github.shekhmuhsen.opendashcam.tr
 import io.github.shekhmuhsen.opendashcam.vlog.YouTube
@@ -95,6 +97,7 @@ fun SettingsScreen(model: MainViewModel, back: () -> Unit, open: (Page) -> Unit)
     fun percent(vararg p: Int) = p.map { it to "$it%" }
 
     Pick(model, K.language, tr("Language", "ভাষা"), listOf("" to tr("Phone", "ফোন"), "en" to "English", "bn" to "বাংলা"))
+    Pill(tr("App updates", "অ্যাপের আপডেট")) { open(Page.UPDATE) }
     Pick(model, K.theme, tr("Colors", "রং"), listOf("DARK" to tr("Dark", "গাঢ়"), "LIGHT" to tr("Light", "হালকা"), "DYNAMIC" to tr("From wallpaper", "ওয়ালপেপার থেকে")))
     Toggle(model, K.motorcycle, tr("Motorcycle", "মোটরসাইকেল"), tr("Bigger buttons, impact detection that ignores bumps, and motorcycle routes", "বড় বোতাম, ঝাঁকুনি বাদ দিয়ে দুর্ঘটনা শনাক্ত, মোটরসাইকেলের পথ")) { if (it) model.settings.set(K.stabilize, true) }
     Toggle(model, K.mph, tr("Use mph", "mph ব্যবহার করুন"))
@@ -181,6 +184,47 @@ fun SettingsScreen(model: MainViewModel, back: () -> Unit, open: (Page) -> Unit)
     Field(model, K.mapStyle, tr("Map style (day)", "ম্যাপ স্টাইল (দিন)")); Field(model, K.mapStyleNight, tr("Map style (night)", "ম্যাপ স্টাইল (রাত)")); Field(model, K.routeData, tr("Routing data address", "পথের ডেটার ঠিকানা"))
     Pill(tr("Ready to drive check", "চালানোর আগে পরীক্ষা")) { open(Page.CHECK) }
     Text("OpenDashCam ${context.packageManager.getPackageInfo(context.packageName, 0).versionName}\nGPL-3.0 · © OpenStreetMap contributors · OpenFreeMap · BRouter · GeoNames (CC BY 4.0)", style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+fun UpdateScreen(model: MainViewModel, back: () -> Unit) = PageFrame(tr("App updates", "অ্যাপের আপডেট"), back) {
+    val context = LocalContext.current
+    val job by model.job.collectAsStateWithLifecycle()
+    val update by model.update.collectAsStateWithLifecycle()
+    val ui by TripBus.ui.collectAsStateWithLifecycle()
+    var allowed by remember { mutableStateOf(Updates.allowed(context)) }
+    LifecycleResumeEffect(Unit) { allowed = Updates.allowed(context); onPauseOrDispose { } }
+    Text(tr("Installed version", "ইনস্টল করা সংস্করণ") + " ${Updates.installed(context)}", fontSize = 18.sp)
+    if (!Updates.supported) {
+        Text(tr("This is a test build. It does not update itself. Install the release app from GitHub to get updates.", "এটি টেস্ট অ্যাপ, নিজে আপডেট হয় না। আপডেট পেতে GitHub থেকে রিলিজ অ্যাপ ইনস্টল করুন।"))
+        return@PageFrame
+    }
+    Toggle(model, K.autoUpdate, tr("Update automatically", "নিজে নিজে আপডেট"), tr("Asks GitHub once a day. Downloads on Wi-Fi and installs when you are not recording or using the app.", "দিনে একবার GitHub-এ দেখে। ওয়াই-ফাইয়ে ডাউনলোড করে, রেকর্ড বা ব্যবহার না চললে ইনস্টল করে।"))
+    if (!allowed) {
+        Text(tr("Android needs your permission once so that OpenDashCam can install its own updates. Without it, you only get a notification.", "OpenDashCam যেন নিজের আপডেট ইনস্টল করতে পারে, সেজন্য একবার অনুমতি লাগে। না দিলে শুধু নোটিফিকেশন আসবে।"))
+        Pill(tr("Allow updates", "আপডেটের অনুমতি দিন")) { openPage(context, Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES) }
+    }
+    val name = tr("Update", "আপডেট")
+    var newest by remember { mutableStateOf(false) }
+    Pill(tr("Check for updates", "আপডেট আছে কি না দেখুন")) {
+        model.work(name) { p ->
+            p(tr("checking", "দেখা হচ্ছে"))
+            val found = Updates.find(context)
+            model.update.value = found
+            if (found == null) newest = true
+            null
+        }
+    }
+    val found = update
+    if (found != null) {
+        Text(tr("Version %s is available", "সংস্করণ %s পাওয়া যাচ্ছে").format(found.version), fontSize = 18.sp)
+        if (ui.phase != Phase.IDLE) Text(tr("Stop the recording first.", "আগে রেকর্ড থামান।"))
+        else if (allowed) Button({ model.work(name) { p ->
+            Updates.install(context, found, { if (TripBus.ui.value.phase != Phase.IDLE) throw java.io.IOException(tr("Stop the recording first.", "আগে রেকর্ড থামান।")) }, p); null
+        } }, Modifier.heightIn(min = 52.dp)) { Text(tr("Update now (%d MB)", "এখনই আপডেট (%d MB)").format(found.megabytes)) }
+    }
+    if (newest && found == null) Text(tr("You have the newest version.", "আপনার কাছে সর্বশেষ সংস্করণ আছে।"))
+    else if (job.isNotEmpty()) Text(job)
 }
 
 @SuppressLint("BatteryLife")

@@ -1,4 +1,8 @@
 """Drives the real APK on an emulator: records, pauses, changes speed, exports, and measures the saved videos."""
+import functools
+import hashlib
+import http.server
+import json
 import pathlib
 import re
 import subprocess
@@ -100,6 +104,51 @@ def check(ok, text):
 def probe(path):
     out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_name,width,height", "-of", "default=nw=1", str(path)], text=True)
     return float(re.search(r"duration=([\d.]+)", out)[1]), " ".join(re.findall(r"(?:codec_name|width|height)=(\S+)", out))
+
+
+def version():
+    return re.search(r"versionName=(\S+)", sh(f"dumpsys package {PKG}"))[1]
+
+
+def update_test():
+    """Offers a newer build from this computer. The app must find it, and install it by itself in the background."""
+    apk = pathlib.Path(sys.argv[2])
+    folder = pathlib.Path("update"); folder.mkdir(exist_ok=True)
+    (folder / "app.apk").write_bytes(apk.read_bytes())
+
+    def offer(digest):
+        (folder / "latest.json").write_text(json.dumps({"tag_name": "v0.0.2", "assets": [{
+            "name": "app.apk", "size": apk.stat().st_size, "digest": f"sha256:{digest}", "browser_download_url": "http://127.0.0.1:8099/app.apk"}]}))
+    good = hashlib.sha256(apk.read_bytes()).hexdigest()
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 8099), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(folder)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    adb("reverse", "tcp:8099", "tcp:8099")
+    page = f"am start -W -n {PKG}/io.github.shekhmuhsen.opendashcam.MainActivity --ez update true"
+
+    # By hand, with a wrong checksum first: nothing may be installed.
+    sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
+    offer("0" * 64)
+    sh(page); tap(r"^Check for updates\|"); wait_log("Update found 0.0.2"); time.sleep(2); shot("9-update")
+    tap(r"^Update now"); wait_log("The checksum is wrong")
+    check(version() == "0.0.1-test", "an update with a wrong checksum is refused")
+
+    # By itself: a fresh start runs the daily check, and the app must wait while it is on the screen.
+    offer(good)
+    sh(f"am force-stop {PKG}"); sh(f"pm clear {PKG}"); sh(f"appops set {PKG} REQUEST_INSTALL_PACKAGES allow")
+    sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS", check=False)
+    sh(page); time.sleep(20)
+    check(version() == "0.0.1-test", "no update while the app is open")
+    sh("input keyevent KEYCODE_HOME")
+    end = time.time() + 90
+    while time.time() < end and version() != "0.0.2-test":
+        time.sleep(2)
+    check(version() == "0.0.2-test", f"updated by itself without a question: {version()}")
+    if version() == "0.0.2-test":
+        wait_log("Updated to 0.0.2")
+        sh("cmd statusbar expand-notifications"); time.sleep(2); shot("9-updated"); sh("cmd statusbar collapse")
+        sh(page); time.sleep(4)
+        check(sh(f"pidof {PKG}", check=False).strip() != "", "the new version starts")
+    server.shutdown()
 
 
 def main():
@@ -232,6 +281,7 @@ def main():
     if clips:
         first = next(OUT.rglob(clips[0][0]))
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-sseof", "-1", "-i", str(first), "-frames:v", "1", str(OUT / "8-video-frame.png")])
+    update_test()
     check("FATAL EXCEPTION" not in log(), "no crash")
     for old in OUT.rglob("*.mp4"):
         old.unlink()

@@ -11,7 +11,8 @@ Test while parked first. On the road, a passenger uses the phone.
 6. Lock the phone for 1 minute. Is that minute in the video?
 7. **Map**: download Bangladesh routing, search a place, and check the route.
 8. Choose **Google Maps**, tap REC, start navigation, press Home, then tap the notification. Is Maps in the video?
-9. In a trip, try Save to phone, a 30 second recap, and Share to YouTube.
+9. Release app only: open **Settings > App updates**, tap Allow updates, then Check for updates.
+10. In a trip, try Save to phone, a 30 second recap, and Share to YouTube.
 
 **On the road, 10 minutes**
 1. Is the speed right? Above 10 km/h, are only the four big buttons left?

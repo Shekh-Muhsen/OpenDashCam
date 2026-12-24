@@ -118,12 +118,12 @@ val Ink = Color(0xFF101418)
 private val Dark = darkColorScheme(primary = Amber, onPrimary = Ink, background = Ink, surface = Ink, surfaceContainerHighest = Color(0xFF232A31), secondaryContainer = Color(0xFF4A3B12))
 private val Light = lightColorScheme(primary = Color(0xFF7A5900), secondaryContainer = Color(0xFFFFDF9E))
 
-enum class Page { DRIVE, MAP, TRIPS, SETTINGS, CHECK, SPORT }
+enum class Page { DRIVE, MAP, TRIPS, SETTINGS, CHECK, SPORT, UPDATE }
 
 fun granted(context: Context, permission: String) = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
 @Composable
-fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, history: Boolean, onStarted: () -> Unit) {
+fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, goTo: Page?, onStarted: () -> Unit) {
     val prefs by model.settings.flow.collectAsStateWithLifecycle()
     val context = LocalContext.current
     Lang.bangla = prefs(K.language).ifEmpty { LocalConfiguration.current.locales[0].language } == "bn"
@@ -144,7 +144,7 @@ fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, history: Bool
         Surface(Modifier.fillMaxSize()) {
             val ui by TripBus.ui.collectAsStateWithLifecycle()
             var page by rememberSaveable { mutableStateOf(Page.DRIVE) }
-            LaunchedEffect(history) { if (history) { page = Page.TRIPS; onStarted() } }
+            LaunchedEffect(goTo) { if (goTo != null) { page = goTo; onStarted() } }
             BackHandler(page != Page.DRIVE) { page = Page.DRIVE }
             // While moving, only the driving screen is allowed.
             LaunchedEffect(ui.active && ui.kmh > 10) { if (ui.active && ui.kmh > 10) page = Page.DRIVE }
@@ -157,6 +157,7 @@ fun AppUi(model: MainViewModel, small: Boolean, startNow: Boolean, history: Bool
                     Page.SETTINGS -> SettingsScreen(model, { page = Page.DRIVE }) { page = it }
                     Page.CHECK -> CheckScreen(model) { page = Page.DRIVE }
                     Page.SPORT -> SportScreen(model) { page = Page.DRIVE }
+                    Page.UPDATE -> UpdateScreen(model) { page = Page.DRIVE }
                 }
             }
         }

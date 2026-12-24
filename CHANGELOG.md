@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- App updates: checks GitHub once a day, downloads on Wi-Fi and installs when you are not recording. You can turn it off.
+
 ## 0.1.1 - 2026-12-24
 Tested on Android 12 and 17 emulators, not yet on a real phone.
 - Floating window: new look, a clear Stop button that asks once, and a button to make the window small.
