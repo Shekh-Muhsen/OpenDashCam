@@ -1,8 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.1.1 - 2026-12-24
+Tested on Android 12 and 17 emulators, not yet on a real phone.
 - Floating window: new look, a clear Stop button that asks once, and a button to make the window small.
 - Recordings page grouped by day, a player inside the app that can jump and change speed, and the last recording next to REC.
+- Fixed: clips could come out too long after the camera stalled, and playback now tries another video decoder if one fails.
+- Known issue: in one Android 12 emulator clip the sound ended 1.1 seconds before the picture.
 
 ## 0.1.0 - 2026-12-24
 First release. Tested on Android 12 and 17 emulators, not yet on a real phone.
