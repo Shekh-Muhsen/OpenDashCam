@@ -163,7 +163,14 @@ class FloatingWindow(base: Context, engine: GlEngine, private val settings: Sett
         // A tall video would hide the map below it, so the window shows only its upper part.
         val full = videoHeight / videoWidth.toFloat()
         ratio = full.coerceAtMost(1.2f)
-        camera.setTransform(Matrix().apply { setScale(1f, full / ratio) })
+        camera.addOnLayoutChangeListener { _, l, t, r, b, _, _, _, _ ->
+            val w = (r - l).toFloat(); val h = (b - t).toFloat(); val tall = full / ratio
+            camera.setTransform(Matrix().apply {
+                // The time and date in the video would lie under the window's own labels, so that strip is left out.
+                if (tall > 1.1f) { setScale(1f, tall); if (!google) postTranslate(0f, -.06f * h * tall) }
+                else if (!google) setScale(1.1f, 1.1f, w / 2, h)
+            })
+        }
         params.alpha = settings[K.floatAlpha] / 100f
         keepOnScreen()
         windowManager.addView(root, params)
@@ -194,7 +201,7 @@ class FloatingWindow(base: Context, engine: GlEngine, private val settings: Sett
         root.removeCallbacks(forget)
         buttons.visibility = if (open) View.INVISIBLE else View.VISIBLE
         question.visibility = if (open) View.VISIBLE else View.GONE
-        if (open) { root.postDelayed(forget, 6_000); where("confirm", yes) }
+        if (open) { root.postDelayed(forget, 8_000); where("confirm", yes) }
     }
 
     private fun shrink(on: Boolean) {

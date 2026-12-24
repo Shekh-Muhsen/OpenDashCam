@@ -134,15 +134,18 @@ def main():
     send("photo"); send("highlight"); send("impact")
     time.sleep(6)
     # Stop from the floating window asks first. The window is not visible to uiautomator, so its places come from the log.
-    def press(name, dx=0):
+    def middle(name):
         x, y, w, h = map(int, re.findall(rf"Floating {name} at (\d+),(\d+) size (\d+)x(\d+)", log())[-1])
-        sh(f"input tap {x + w // 2 + int(w * dx)} {y + h // 2}")
-    press("stop"); wait_log("Floating confirm"); time.sleep(1); shot("3-floating-stop")
-    check(log().count("Trip saved") == 0, "one tap on Stop does not end the recording")
-    press("confirm", 1.1); time.sleep(3)
-    check(log().count("Trip saved") == 0, "No keeps recording")
-    press("stop"); wait_log("Floating confirm", 2); time.sleep(1)
-    press("confirm"); wait_log("Trip saved")
+        return x + w // 2, y + h // 2, w
+    x, y, _ = middle("stop")
+    ask = f"input tap {x} {y}; sleep 1; "
+    sh(ask); wait_log("Floating confirm"); shot("3-floating-stop")
+    time.sleep(9)
+    check("Trip saved" not in log(), "one tap on Stop does not end the recording")
+    x, y, w = middle("confirm")
+    sh(ask + f"input tap {x + int(w * 1.1)} {y}"); time.sleep(10)
+    check("Trip saved" not in log(), "No keeps recording")
+    sh(ask + f"input tap {x} {y}"); wait_log("Trip saved")
     check(True, "Stop works in the floating window")
     # Trips 2 and 3: faster recording.
     for n, speed in ((2, "5x"), (3, "10x")):
