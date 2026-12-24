@@ -15,6 +15,7 @@ import androidx.media3.muxer.FragmentedMp4Muxer
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.ByteBuffer
+import io.github.shekhmuhsen.opendashcam.core.Timing
 import kotlin.concurrent.thread
 
 data class VideoSpec(val width: Int, val height: Int, val fps: Int, val bps: Int, val audio: Boolean, val speed: Float, val codec: String)
@@ -122,14 +123,35 @@ class ClipEncoder(val file: File, val spec: VideoSpec) {
         }
     }
 
+    private var held: Pair<ByteBuffer, BufferInfo>? = null
+    private var beforeHeldUs = 0L
+
     private fun write(isVideo: Boolean, data: ByteBuffer, info: MediaCodec.BufferInfo) = synchronized(lock) {
         if (info.size == 0 || info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG != 0) return@synchronized
         data.position(info.offset).limit(info.offset + info.size)
         val out = BufferInfo(info.presentationTimeUs, info.size, info.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME)
+        if (!isVideo) { put(false, data, out); return@synchronized }
+        releaseHeld(if (out.flags and MediaCodec.BUFFER_FLAG_KEY_FRAME != 0) out.presentationTimeUs else null)
+        held = ByteBuffer.allocateDirect(info.size).put(data).apply { flip() } to out
+    }
+
+    /**
+     * The file stores how long each picture lasts, and the muxer repeats the previous length for the last picture of a
+     * fragment. After a stall that would make the video too long. Placing that picture midway makes the sum exact.
+     */
+    private fun releaseHeld(fragmentEndUs: Long?) {
+        val (data, info) = held ?: return
+        held = null
+        val at = fragmentEndUs?.let { Timing.lastFrameUs(beforeHeldUs, info.presentationTimeUs, it) } ?: info.presentationTimeUs
+        put(true, data, BufferInfo(at, info.size, info.flags))
+        beforeHeldUs = at
+    }
+
+    private fun put(isVideo: Boolean, data: ByteBuffer, out: BufferInfo) {
         if (videoTrack >= 0 && (audio == null || audioTrack >= 0)) {
             muxer.writeSampleData(if (isVideo) videoTrack else audioTrack, data, out)
         } else {
-            waiting += Triple(isVideo, ByteBuffer.allocateDirect(info.size).put(data).apply { flip() }, out)
+            waiting += Triple(isVideo, ByteBuffer.allocateDirect(out.size).put(data).apply { flip() }, out)
         }
     }
 
@@ -183,6 +205,7 @@ class ClipEncoder(val file: File, val spec: VideoSpec) {
         } catch (e: IllegalStateException) { Log.e("OpenDashCam", "Audio did not finish", e) }
         try { video.signalEndOfInputStream(); drainer.join(4_000) } catch (e: Exception) { failed = true; Log.e("OpenDashCam", "Video did not finish", e) }
         val ok = synchronized(lock) {
+            releaseHeld((realNanos / 1000 / spec.speed).toLong())
             // Without a sound track (microphone blocked), keep the picture.
             if (videoTrack >= 0 && waiting.isNotEmpty()) waiting.filter { it.first }.forEach { muxer.writeSampleData(videoTrack, it.second, it.third) }
             waiting.clear()

@@ -145,7 +145,7 @@ private fun RecordingCard(r: TripRow, play: () -> Unit, open: () -> Unit) {
             Column(Modifier.weight(1f), Arrangement.spacedBy(2.dp)) {
                 Text(DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(r.trip.startedAt)), style = MaterialTheme.typography.titleLarge)
                 Text("${formatDistance(r.trip.meters)}  •  ${tr("top", "সর্বোচ্চ")} ${r.trip.topKmh.roundToInt()} km/h")
-                Text("${r.clips.size} ${tr("clips", "টি ক্লিপ")}  •  ${sizeText(r.clips.sumOf { it.bytes })}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${r.clips.size} ${tr(if (r.clips.size == 1) "clip" else "clips", "টি ক্লিপ")}  •  ${sizeText(r.clips.sumOf { it.bytes })}", color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (r.clips.any { it.locked }) Icon(painterResource(R.drawable.ic_lock), tr("Has locked clips", "লক করা ক্লিপ আছে"), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         }

@@ -140,3 +140,8 @@ class SportMeter(var customTarget: Int = 80) {
 
     private fun cross(t0: Long, v0: Double, t1: Long, v1: Double, v: Double) = t0 + (v - v0) / (v1 - v0) * (t1 - t0)
 }
+
+object Timing {
+    /** Time for the last picture before [end], so that repeating the gap before it ends exactly at [end]. */
+    fun lastFrameUs(previous: Long, own: Long, end: Long): Long = if (own > previous && end > own) (previous + end) / 2 else own
+}

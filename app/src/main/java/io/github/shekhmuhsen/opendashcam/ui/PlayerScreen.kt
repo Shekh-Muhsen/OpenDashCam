@@ -36,7 +36,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.mediacodec.MediaCodecDecoderException
+import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.ui.PlayerView
 import io.github.shekhmuhsen.opendashcam.core.formatSpeed
 import io.github.shekhmuhsen.opendashcam.tr
@@ -54,7 +57,13 @@ fun PlayerScreen(model: MainViewModel, row: TripRow, first: Long, back: () -> Un
     var state by remember { mutableIntStateOf(Player.STATE_IDLE) }
     var problem by remember { mutableStateOf(false) }
     val player = remember {
-        ExoPlayer.Builder(context).setAudioAttributes(AudioAttributes.DEFAULT, true).setHandleAudioBecomingNoisy(true).build().apply {
+        // Some phones have a hardware decoder that fails on some videos. Another decoder is tried then.
+        val broken = mutableSetOf<String>()
+        val decoders = MediaCodecSelector { mime, secure, tunneling ->
+            val all = MediaCodecSelector.DEFAULT.getDecoderInfos(mime, secure, tunneling)
+            all.filter { it.name !in broken }.ifEmpty { all }
+        }
+        ExoPlayer.Builder(context, DefaultRenderersFactory(context).setMediaCodecSelector(decoders).setEnableDecoderFallback(true)).setAudioAttributes(AudioAttributes.DEFAULT, true).setHandleAudioBecomingNoisy(true).build().apply {
             addListener(object : Player.Listener {
                 override fun onMediaItemTransition(item: MediaItem?, reason: Int) { item?.let { current = it.mediaId.toLong() } }
                 override fun onPlaybackStateChanged(now: Int) {
@@ -66,6 +75,12 @@ fun PlayerScreen(model: MainViewModel, row: TripRow, first: Long, back: () -> Un
                     if (reason == Player.DISCONTINUITY_REASON_SEEK) Log.i("OpenDashCam", "Player moved to ${new.positionMs}")
                 }
                 override fun onPlayerError(error: PlaybackException) {
+                    val decoder = (error.cause as? MediaCodecDecoderException)?.codecInfo?.name
+                    if (decoder != null && broken.add(decoder)) {
+                        Log.w("OpenDashCam", "Trying another decoder than $decoder", error)
+                        prepare()
+                        return
+                    }
                     Log.e("OpenDashCam", "Clip cannot be played", error)
                     if (hasNextMediaItem()) { seekToNextMediaItem(); prepare() } else problem = true
                 }
@@ -111,7 +126,7 @@ fun PlayerScreen(model: MainViewModel, row: TripRow, first: Long, back: () -> Un
                     setShowSubtitleButton(false)
                     setShowRewindButton(true); setShowFastForwardButton(true)
                 }
-            }, Modifier.fillMaxSize(), onRelease = { it.player = null })
+            }, Modifier.fillMaxSize(), update = { it.useController = !problem }, onRelease = { it.player = null })
             if (problem) Text(tr("This video cannot be played.", "ভিডিওটি চালানো যাচ্ছে না।"), color = Color.White)
             else if (state == Player.STATE_IDLE || state == Player.STATE_BUFFERING) CircularProgressIndicator()
         }

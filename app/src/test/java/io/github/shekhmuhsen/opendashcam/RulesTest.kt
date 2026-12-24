@@ -87,4 +87,13 @@ class RulesTest {
         assertEquals(90.0, bearing(GeoPos(23.0, 90.0), GeoPos(23.0, 90.1)), 0.1)
         assertEquals("1:00:01", formatTime(3_601_000)); assertEquals("0.5x", formatSpeed(0.5f)); assertEquals("10x", formatSpeed(10f))
     }
+
+    @Test fun lastPictureEndsTheClipOnTime() {
+        for ((previous, own, end) in listOf(Triple(22_988L, 26_110L, 27_000L), Triple(100L, 133L, 166L), Triple(100L, 133L, 900L))) {
+            val at = io.github.shekhmuhsen.opendashcam.core.Timing.lastFrameUs(previous, own, end)
+            org.junit.Assert.assertTrue(at > previous)
+            org.junit.Assert.assertEquals(end.toDouble(), (at + (at - previous)).toDouble(), 1.0)
+        }
+        org.junit.Assert.assertEquals(0L, io.github.shekhmuhsen.opendashcam.core.Timing.lastFrameUs(0, 0, 500))
+    }
 }
